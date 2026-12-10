@@ -40,3 +40,67 @@
 - **Decision & justification:** Light weather theme — without a strong design preference, it fits a test application.
 - **Concepts explained:** CSS classes keep visual behavior out of component state; a separate stylesheet centralizes layout and responsive rules.
 - **TODO:** review the browser preview, then continue into feature implementation.
+
+## 2026-12-09 — Weather data service
+
+- **Did:** selected and will implement a separate weather API service using the Open-Meteo endpoint.
+- **Options considered:** async functions in a standalone module or a React `useWeather` hook. Criteria: reuse by search and per-location refetch, request testability, and separation of network logic from UI. Reading: `docs/hooks.md` → Basic Hooks (`useEffect`) and Custom Hooks.
+- **Decision & justification:** Async functions in a separate module — для начала чтобы просто получать данные.
+- **Concepts explained:** a standalone service owns URL construction and response validation, so components can handle loading, errors, and UI independently.
+- **TODO:** add typed Open-Meteo response models, request validation, AbortSignal support, and a mocked unit test.
+
+## 2026-12-09 — City geocoding service
+
+- **Did:** added city-name geocoding and wired search submission to coordinates and weather lookup.
+- **Options considered:** storing the OpenWeather API key in source versus reading `VITE_OPENWEATHER_API_KEY` from local environment configuration. Criteria: security, deployment flexibility, and key rotation. Reading: Vite environment variables and the assignment API requirements.
+- **Decision & justification:** `VITE_OPENWEATHER_API_KEY` in `.env.local` — safer.
+- **Concepts explained:** Vite exposes `VITE_*` variables to browser code at build time, while `.local` and `.env` files are ignored from source; geocoding still must run through HTTPS and should use cleanup for stale requests.
+- **TODO:** create `.env.local` from `.env.example` locally, verify real geocoding and add response validation if needed.
+
+## 2026-12-10 — Current-city lookup approach
+
+- **Did:** selected browser geolocation as the location source; implementation is paused pending a compatible reverse-geocoding access method.
+- **Options considered:** IPinfo Lite (country-level data only), IP geolocation with city data, or browser geolocation with a reverse city lookup; for API access, direct API Ninjas request, a keyless public service, or a backend proxy. Criteria: whether the response includes a city, location precision and permission behavior, API-key exposure, and the assignment's no-backend constraint.
+- **Decision & justification:** Browser geolocation with reverse lookup — chosen as easier; a public reverse-geocoding service without an API key — chosen as safer than exposing a key in browser requests.
+- **Concepts explained:** Vite `VITE_*` variables are included in browser-visible code/requests; `.env.local` only keeps them out of source control. API Ninjas City API finds cities within coordinate bounds, not via a single reverse-geocoding coordinate pair.
+- **TODO:** implement and verify the IP-based initial lookup; user location is approximate and no browser permission prompt is involved.
+
+## 2026-12-10 — IPStack location provider
+
+- **Did:** selected IPStack for the default city lookup by public IP; the app will fetch weather for the returned coordinates.
+- **Options considered:** IP-based location through IPStack or browser geolocation followed by reverse lookup. Criteria: accuracy, whether browser permission is requested, and credential exposure. Reading: IPStack API documentation and pricing.
+- **Decision & justification:** IPStack by public IP, without a browser permission prompt and with a browser-visible key — для тестов; the key will be restricted or rotated.
+- **Concepts explained:** IPStack requester lookup estimates city and coordinates from the request's public IP; direct browser requests expose the access key and do not use browser geolocation permission.
+- **TODO:** rotate/restrict the provided key, then add the replacement to `.env.local` locally. The provided key was removed from local configuration; no live IPStack request was made for verification.
+
+## 2026-12-10 — Weather card metrics and temperature rounding
+
+- **Did:** selected humidity, apparent temperature, wind speed, and precipitation; show both current conditions and hourly data; round temperature to the nearest whole degree.
+- **Options considered:** choose a subset of current metrics or all four; current conditions or hourly forecast (or both); nearest whole degree or one decimal. Criteria: usefulness, card readability, and unit correctness for metric/imperial. Reading: Open-Meteo API docs and `docs/TASK.md` → Feature 3.
+- **Decision & justification:** all four metrics, current plus hourly, and whole-degree rounding — красивый интерфейс.
+- **Concepts explained:** the current UI was reading the last element of the hourly forecast array, which is not the current observation.
+- **TODO:** none; hourly metric selection was finalized below.
+
+## 2026-12-10 — Hourly forecast presentation
+
+- **Did:** selected a horizontal hourly forecast strip for the next 24 hours.
+- **Options considered:** horizontal strip or vertical list; 6, 12, or 24-hour horizon. Criteria: scanability, mobile behavior, and amount of detail visible. Reading: Open-Meteo API docs.
+- **Decision & justification:** horizontal strip, 24 hours — красиво.
+- **Concepts explained:** an hourly forecast uses time-indexed arrays; the UI needs a deliberate display window and responsive layout.
+- **TODO:** none; current/hourly data and unit conversion implemented below.
+
+## 2026-12-10 — Hourly metric detail
+
+- **Did:** selected temperature, humidity, feels-like, wind, and precipitation for each hourly forecast item.
+- **Options considered:** temperature only, all selected metrics, or a subset per hour. Criteria: timeline readability and forecast completeness. Reading: Open-Meteo API docs.
+- **Decision & justification:** temperature plus all four selected metrics in every hourly cell — красиво.
+- **Concepts explained:** each hourly field is an indexed array; values at the same index belong to the same forecast time.
+- **TODO:** none; requested fields and units implemented below.
+
+## 2026-12-10 — Current conditions and hourly weather card
+
+- **Did:** expanded the Open-Meteo service to request current and hourly temperature, feels-like, humidity, wind, and precipitation; added a horizontal 24-hour strip and unit-aware labels; rounded temperatures to whole degrees.
+- **Options considered:** requested metrics, current vs hourly vs both, nearest integer vs one decimal; hourly layout/horizon and per-hour metric detail. Criteria: usefulness, readability, mobile layout, and unit correctness. Reading: Open-Meteo API docs and `docs/TASK.md` → Feature 3.
+- **Decision & justification:** current plus hourly; all four metrics in each hourly cell; 24-hour horizontal strip; nearest whole degree — «красивый интерфейс» / «красиво».
+- **Concepts explained:** Open-Meteo current values are separate from its hourly indexed arrays; same-index array entries belong to the same hour. Imperial settings also require Fahrenheit, mph, and inches.
+- **TODO:** none.

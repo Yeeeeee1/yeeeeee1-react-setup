@@ -195,6 +195,152 @@ input {
   text-align: center;
 }
 
+.weather-content {
+  display: grid;
+  gap: 28px;
+}
+
+.current-weather {
+  padding: clamp(20px, 4vw, 32px);
+  border: 1px solid #e0eff8;
+  border-radius: 24px;
+  background:
+    radial-gradient(circle at 90% 15%, rgba(255, 255, 255, 0.9), transparent 8rem),
+    linear-gradient(135deg, #f3fbff, #e1f3ff);
+}
+
+.current-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.weather-eyebrow {
+  margin: 0 0 8px;
+  color: #6a91ad;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.weather-content .current-summary h2 {
+  margin: 0;
+  color: #18324a;
+  font-size: clamp(1.35rem, 3vw, 1.8rem);
+  text-align: left;
+}
+
+.current-summary time {
+  display: inline-block;
+  margin-top: 8px;
+  color: #66849a;
+  font-variant-numeric: tabular-nums;
+}
+
+.current-temperature {
+  margin: 0;
+  color: #18324a;
+  font-size: clamp(3.5rem, 9vw, 5.5rem);
+  font-weight: 750;
+  letter-spacing: -0.07em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.weather-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 26px 0 0;
+}
+
+.weather-metrics > div {
+  padding: 14px;
+  border: 1px solid rgba(216, 235, 247, 0.9);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.72);
+}
+
+.weather-metrics dt {
+  color: #7190a5;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
+.weather-metrics dd {
+  margin: 7px 0 0;
+  color: #24455f;
+  font-size: 1.08rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.hourly-weather {
+  min-width: 0;
+}
+
+.hourly-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.weather-content .hourly-heading h2 {
+  color: #24455f;
+  font-size: 1.2rem;
+  text-align: left;
+}
+
+.hourly-heading > span {
+  color: #7190a5;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.hourly-strip {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  margin: 0;
+  padding: 2px 2px 14px;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scrollbar-color: #9dc8e2 transparent;
+  scrollbar-width: thin;
+}
+
+.hourly-item {
+  display: grid;
+  flex: 0 0 156px;
+  gap: 8px;
+  padding: 14px;
+  border: 1px solid #e2eef6;
+  border-radius: 17px;
+  background: #ffffff;
+  box-shadow: 0 8px 20px rgba(73, 136, 178, 0.07);
+  scroll-snap-align: start;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.hourly-item time {
+  color: #66849a;
+  font-weight: 750;
+}
+
+.hourly-item strong {
+  color: #18324a;
+  font-size: 1.45rem;
+}
+
+.hourly-item > span {
+  color: #66849a;
+}
+
 @media (max-width: 700px) {
   .app-shell {
     align-items: start;
@@ -223,5 +369,9 @@ input {
 
   .unit-button {
     flex: 1;
+  }
+
+  .weather-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

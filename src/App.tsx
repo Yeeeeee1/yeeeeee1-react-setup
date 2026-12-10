@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { WeatherCard } from './WeatherCard';
+import { useWeatherSearch } from './hooks/useWeatherSearch';
 
 /**
  * Placeholder starting point.
@@ -28,11 +29,18 @@ interface SearchPanelProps {
   unit: 'metric' | 'imperial';
   onCityChange: (city: string) => void;
   onUnitChange: (unit: 'metric' | 'imperial') => void;
+  onSearch: () => void;
 }
 
-function SearchPanel({ city, unit, onCityChange, onUnitChange }: SearchPanelProps) {
+function SearchPanel({ city, unit, onCityChange, onUnitChange, onSearch }: SearchPanelProps) {
   return (
-    <div className="search-panel">
+    <form
+      className="search-panel"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSearch();
+      }}
+    >
       <label className="search-field">
         <span>City</span>
         <input
@@ -60,22 +68,35 @@ function SearchPanel({ city, unit, onCityChange, onUnitChange }: SearchPanelProp
         </button>
       </div>
 
-      <button type="button" className="search-button">
+      <button type="submit" className="search-button">
         Search
       </button>
-    </div>
+    </form>
   );
 }
 
 export function App() {
   const [city, setCity] = useState('');
-  const [unit, setUnit] = useState<'metric' | 'imperial'>('metric');
+  const weatherSearch = useWeatherSearch();
+
   return (
     <main className="app-shell">
       <section className="weather-dashboard" aria-labelledby="dashboard-title">
         <DashboardHeader />
-        <SearchPanel city={city} unit={unit} onCityChange={setCity} onUnitChange={setUnit} />
-        <WeatherCard />
+        <SearchPanel
+          city={city}
+          unit={weatherSearch.unit}
+          onCityChange={setCity}
+          onUnitChange={weatherSearch.changeUnit}
+          onSearch={() => weatherSearch.startSearch(city)}
+        />
+        <WeatherCard
+          forecast={weatherSearch.forecast}
+          cityName={weatherSearch.cityName}
+          units={weatherSearch.unit}
+          loading={weatherSearch.loading}
+          error={weatherSearch.error}
+        />
       </section>
     </main>
   );
