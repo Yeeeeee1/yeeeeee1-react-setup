@@ -131,7 +131,12 @@ export function WeatherCard({
   error,
 }: WeatherCardProps) {
   if (loading) {
-    return <output>Loading weather...</output>;
+    return (
+      <output className="weather-loading">
+        <span className="weather-loading-spinner" aria-hidden="true" />
+        <span>Loading weather...</span>
+      </output>
+    );
   }
   if (error) {
     return <div role="alert">{error}</div>;

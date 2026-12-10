@@ -35,6 +35,17 @@ function createForecast(): WeatherForecast {
 }
 
 describe('WeatherCard', () => {
+  it('announces the loading state and renders a decorative spinner', () => {
+    const { container } = render(<WeatherCard loading units="metric" />);
+
+    const loadingStatus = screen.getByRole('status');
+    expect(within(loadingStatus).getByText('Loading weather...')).toBeInTheDocument();
+    expect(container.querySelector('.weather-loading-spinner')).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    );
+  });
+
   it('shows rounded current metrics and a 24-hour timeline', () => {
     render(<WeatherCard forecast={createForecast()} cityName="Minsk" units="metric" />);
 

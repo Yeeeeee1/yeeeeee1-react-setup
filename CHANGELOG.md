@@ -104,3 +104,27 @@
 - **Decision & justification:** current plus hourly; all four metrics in each hourly cell; 24-hour horizontal strip; nearest whole degree — «красивый интерфейс» / «красиво».
 - **Concepts explained:** Open-Meteo current values are separate from its hourly indexed arrays; same-index array entries belong to the same hour. Imperial settings also require Fahrenheit, mph, and inches.
 - **TODO:** none.
+
+## 2026-12-10 — Loading indicator presentation
+
+- **Did:** selected a spinner alongside the loading text; implementation pending.
+- **Options considered:** spinner with text, indeterminate progress bar, or skeleton placeholder. Criteria: visibility, screen-reader support, layout stability, and reduced-motion behavior. Reading: `docs/TASK.md` → Feature 3 and `docs/README.md` → Testing strategy.
+- **Decision & justification:** spinner with text — «неважно для тестового проекта».
+- **Concepts explained:** a loading indicator should communicate the pending state accessibly as well as visually.
+- **TODO:** choose whether to add an RTL test for the loading state or defer it.
+
+## 2026-12-10 — Loading indicator test strategy
+
+- **Did:** selected an RTL test for the loading state.
+- **Options considered:** test user-visible loading behavior with RTL, verify manually in the browser, or defer testing. Criteria: observable behavior, avoiding implementation details, and the task's testing requirements. Reading: `docs/README.md` → Testing strategy and `docs/TASK.md` → Feature 8.
+- **Decision & justification:** Declined — chose an RTL test but gave no reason beyond «правильнее» and «покрыть тестом». Justification still owed.
+- **Concepts explained:** RTL can verify accessible, user-visible state without making a network request.
+- **TODO:** justification owed.
+
+## 2026-12-10 — Accessible weather loading indicator
+
+- **Did:** replaced the text-only loading output with an accessible status, decorative animated spinner, reduced-motion support, and a focused RTL test.
+- **Options considered:** spinner with text, indeterminate progress bar, or skeleton placeholder; RTL behavior test, manual browser check, or defer. Criteria: visibility, screen-reader support, layout stability, reduced-motion behavior, and meaningful user-visible assertions. Reading: `docs/TASK.md` → Features 3 and 8; `docs/README.md` → Testing strategy.
+- **Decision & justification:** spinner with text — «неважно для тестового проекта»; RTL test chosen, justification still owed.
+- **Concepts explained:** the status role announces the loading message politely; the decorative spinner is hidden from assistive technology; reduced-motion preferences disable its animation.
+- **TODO:** RTL test justification owed.
