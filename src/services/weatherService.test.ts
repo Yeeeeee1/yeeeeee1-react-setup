@@ -18,6 +18,7 @@ function createWeatherResponse() {
       apparent_temperature: 2.8,
       precipitation: 0.1,
       wind_speed_10m: 12.4,
+      weather_code: 2,
     },
     hourly: {
       time: ['2026-12-10T12:00'],
@@ -56,6 +57,7 @@ describe('weather response mapping', () => {
       apparentTemperature: 2.8,
       precipitation: 0.1,
       windSpeed10m: 12.4,
+      weatherCode: 2,
     });
     expect(forecast.hourly.temperature2m).toEqual([4.2]);
     expect(forecast.hourly.relativeHumidity2m).toEqual([65]);
@@ -85,6 +87,7 @@ describe('weather request options', () => {
     expect(requestUrl.searchParams.get('temperature_unit')).toBe('fahrenheit');
     expect(requestUrl.searchParams.get('wind_speed_unit')).toBe('mph');
     expect(requestUrl.searchParams.get('precipitation_unit')).toBe('inch');
+    expect(requestUrl.searchParams.get('current')).toContain('weather_code');
     expect(options?.signal).toBe(controller.signal);
   });
 

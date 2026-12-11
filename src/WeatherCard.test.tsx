@@ -22,6 +22,7 @@ function createForecast(): WeatherForecast {
       apparentTemperature: 2.8,
       precipitation: 0.15,
       windSpeed10m: 12.4,
+      weatherCode: 2,
     },
     hourly: {
       time: times,

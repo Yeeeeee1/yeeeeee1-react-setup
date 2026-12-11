@@ -1,6 +1,17 @@
-import { useState } from 'react';
+import { useState, type Dispatch } from 'react';
+import { Link, Navigate, Route, Routes } from 'react-router';
+import { SavedList } from './SavedList';
 import { WeatherCard } from './WeatherCard';
+import { useLocalStorage } from './hooks/useLocalStorage';
 import { useWeatherSearch } from './hooks/useWeatherSearch';
+import type { Units, WeatherForecast } from './services/weatherService';
+import {
+  SAVED_LOCATIONS_STORAGE_KEY,
+  savedLocationsReducer,
+  savedLocationsStorageCodec,
+  type SavedLocation,
+  type SavedLocationsAction,
+} from './savedLocations';
 
 /**
  * Placeholder starting point.
@@ -75,7 +86,74 @@ function SearchPanel({ city, unit, onCityChange, onUnitChange, onSearch }: Searc
   );
 }
 
-export function App() {
+function saveCurrentWeather(
+  forecast: WeatherForecast,
+  cityName: string,
+  units: Units,
+  dispatch: Dispatch<SavedLocationsAction>,
+) {
+  const tempC =
+    units === 'metric'
+      ? forecast.current.temperature2m
+      : ((forecast.current.temperature2m - 32) * 5) / 9;
+
+  dispatch({
+    type: 'locationAdded',
+    location: {
+      id: crypto.randomUUID(),
+      name: cityName,
+      latitude: forecast.latitude,
+      longitude: forecast.longitude,
+      units,
+      weather: {
+        tempC,
+        code: forecast.current.weatherCode,
+        fetchedAt: Date.now(),
+      },
+      status: 'success',
+    },
+  });
+}
+
+function SaveWeatherButton({
+  forecast,
+  cityName,
+  units,
+  loading,
+  error,
+  dispatch,
+}: {
+  forecast?: WeatherForecast;
+  cityName: string;
+  units: Units;
+  loading: boolean;
+  error: string;
+  dispatch: Dispatch<SavedLocationsAction>;
+}) {
+  if (!forecast || !cityName || loading || error) {
+    return null;
+  }
+
+  const availableForecast = forecast;
+
+  return (
+    <button
+      type="button"
+      className="search-button save-location-button"
+      onClick={() => saveCurrentWeather(availableForecast, cityName, units, dispatch)}
+    >
+      Save current weather
+    </button>
+  );
+}
+
+function DashboardPage({
+  locations,
+  dispatch,
+}: {
+  locations: SavedLocation[];
+  dispatch: Dispatch<SavedLocationsAction>;
+}) {
   const [city, setCity] = useState('');
   const weatherSearch = useWeatherSearch();
 
@@ -83,6 +161,9 @@ export function App() {
     <main className="app-shell">
       <section className="weather-dashboard" aria-labelledby="dashboard-title">
         <DashboardHeader />
+        <nav className="dashboard-navigation" aria-label="Dashboard navigation">
+          <Link to="/saved-locations">Saved locations ({locations.length})</Link>
+        </nav>
         <SearchPanel
           city={city}
           unit={weatherSearch.unit}
@@ -97,7 +178,55 @@ export function App() {
           loading={weatherSearch.loading}
           error={weatherSearch.error}
         />
+        <SaveWeatherButton
+          forecast={weatherSearch.forecast}
+          cityName={weatherSearch.cityName}
+          units={weatherSearch.unit}
+          loading={weatherSearch.loading}
+          error={weatherSearch.error}
+          dispatch={dispatch}
+        />
       </section>
     </main>
+  );
+}
+
+function SavedLocationsPage({
+  locations,
+  dispatch,
+}: {
+  locations: SavedLocation[];
+  dispatch: Dispatch<SavedLocationsAction>;
+}) {
+  return (
+    <main className="app-shell">
+      <section className="weather-dashboard" aria-labelledby="dashboard-title">
+        <DashboardHeader />
+        <nav className="dashboard-navigation" aria-label="Dashboard navigation">
+          <Link to="/">Search weather</Link>
+        </nav>
+        <SavedList locations={locations} dispatch={dispatch} />
+      </section>
+    </main>
+  );
+}
+
+export function App() {
+  const [locations, dispatch] = useLocalStorage(
+    SAVED_LOCATIONS_STORAGE_KEY,
+    savedLocationsReducer,
+    [],
+    savedLocationsStorageCodec,
+  );
+
+  return (
+    <Routes>
+      <Route path="/" element={<DashboardPage locations={locations} dispatch={dispatch} />} />
+      <Route
+        path="/saved-locations"
+        element={<SavedLocationsPage locations={locations} dispatch={dispatch} />}
+      />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }

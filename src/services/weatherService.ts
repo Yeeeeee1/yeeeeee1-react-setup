@@ -15,6 +15,7 @@ export interface WeatherMetrics {
 
 export interface CurrentWeather extends WeatherMetrics {
   time: string;
+  weatherCode: number;
 }
 
 export interface HourlyWeather {
@@ -44,6 +45,7 @@ interface OpenMeteoCurrentResponse {
   apparent_temperature: number;
   precipitation: number;
   wind_speed_10m: number;
+  weather_code: number;
 }
 
 interface OpenMeteoHourlyResponse {
@@ -69,6 +71,7 @@ interface OpenMeteoResponse {
 const WEATHER_API_URL = 'https://api.open-meteo.com/v1/forecast';
 const WEATHER_VARIABLES =
   'temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,wind_speed_10m';
+const CURRENT_WEATHER_VARIABLES = `${WEATHER_VARIABLES},weather_code`;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
@@ -92,7 +95,8 @@ function isCurrentResponse(value: unknown): value is OpenMeteoCurrentResponse {
     typeof value.relative_humidity_2m === 'number' &&
     typeof value.apparent_temperature === 'number' &&
     typeof value.precipitation === 'number' &&
-    typeof value.wind_speed_10m === 'number'
+    typeof value.wind_speed_10m === 'number' &&
+    typeof value.weather_code === 'number'
   );
 }
 
@@ -140,7 +144,7 @@ function createWeatherUrl(coordinates: Coordinates, units: Units) {
   const url = new URL(WEATHER_API_URL);
   url.searchParams.set('latitude', String(coordinates.latitude));
   url.searchParams.set('longitude', String(coordinates.longitude));
-  url.searchParams.set('current', WEATHER_VARIABLES);
+  url.searchParams.set('current', CURRENT_WEATHER_VARIABLES);
   url.searchParams.set('hourly', WEATHER_VARIABLES);
   url.searchParams.set('forecast_hours', '24');
 
@@ -167,6 +171,7 @@ function normalizeWeatherResponse(data: OpenMeteoResponse): WeatherForecast {
       apparentTemperature: data.current.apparent_temperature,
       precipitation: data.current.precipitation,
       windSpeed10m: data.current.wind_speed_10m,
+      weatherCode: data.current.weather_code,
     },
     hourly: {
       time: data.hourly.time,

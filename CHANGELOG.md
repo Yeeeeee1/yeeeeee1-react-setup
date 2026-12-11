@@ -128,3 +128,107 @@
 - **Decision & justification:** spinner with text — «неважно для тестового проекта»; RTL test chosen, justification still owed.
 - **Concepts explained:** the status role announces the loading message politely; the decorative spinner is hidden from assistive technology; reduced-motion preferences disable its animation.
 - **TODO:** RTL test justification owed.
+
+## 2026-12-10 — Saved locations state tool
+
+- **Did:** revisited the state choice now that each saved location has its own refetch lifecycle; implementation pending.
+- **Options considered:** `useState` with immutable collection updates or `useReducer` with explicit add/remove/refetch transitions. Criteria: keeping collection updates consistent, expressing per-item statuses, and testing transitions separately. Reading: `docs/hooks.md` → Basic Hooks (`useState`) and Advanced Hooks (`useReducer`); `docs/TASK.md` → Feature 4.
+- **Decision & justification:** `useReducer` — «по тз».
+- **Concepts explained:** a reducer applies named actions to a collection and can keep item status transitions in one pure function.
+- **TODO:** sketch and implement the reducer, persistence, and per-item refetch.
+
+## 2026-12-10 — Saved page navigation
+
+- **Did:** selected URL-based navigation for the dashboard and saved-locations page; implementation pending.
+- **Options considered:** switch views with React state or use React Router with separate URLs. Criteria: direct links, browser Back/Forward, and whether a reusable routing dependency is useful. Reading: `docs/TASK.md` → Features 2 and 4; official React Router installation docs.
+- **Decision & justification:** React Router — «чтобы использовать в будущем задании».
+- **Concepts explained:** a router maps URLs to rendered views and integrates navigation with browser history.
+- **TODO:** choose route paths and build the saved page.
+
+## 2026-12-10 — Saved locations testing strategy
+
+- **Did:** selected reducer tests, RTL user flows, and persistence-hook tests; implementation pending.
+- **Options considered:** reducer transitions only, reducer plus RTL flows and persistence, or RTL flows only. Criteria: isolated state transitions, user-visible save/remove/refetch/navigation behavior, persistence, network mocking, and task coverage requirements. Reading: `docs/README.md` → Testing strategy and `docs/TASK.md` → Feature 8.
+- **Decision & justification:** reducer + RTL flows + persistence hook — «мы должны охватить тестами всё».
+- **Concepts explained:** reducer tests verify pure transitions while RTL tests observe user-facing behavior; external requests should be mocked.
+- **TODO:** add focused tests for the reducer, saved page interactions, and storage hook.
+
+## 2026-12-10 — Saved weather refetch lifecycle
+
+- **Did:** selected per-item request cancellation and an effect inside each saved-list item; implementation pending.
+- **Options considered:** cancel stale requests with `AbortController` or ignore stale results; keep `useEffect` in the item component or extract a custom hook. Criteria: cancellation on overlapping requests/removal, reuse, testability, and avoiding unnecessary abstraction. Reading: `docs/hooks.md` → Basic Hooks (`useEffect`) and Custom Hooks; `docs/TASK.md` → Feature 6.
+- **Decision & justification:** `AbortController` — «надёжнее»; effect in the SavedList item component — «простота».
+- **Concepts explained:** an effect cleanup can abort a request when its item unmounts or a newer refresh replaces it.
+- **TODO:** sketch the reducer/storage, save action, route, and per-item refresh flow before implementation.
+
+## 2026-12-10 — Saved page data flow
+
+- **Did:** sketched persistence and per-item refetch behavior; implementation pending.
+- **Options considered:** persist transient request status alongside saved weather or persist stable location/cache data and restore a non-loading status; use the selected router path for the saved page. Criteria: avoid restoring stale in-progress requests and keep the requested page directly addressable. Reading: `docs/TASK.md` → Features 4–6 and official React Router docs.
+- **Decision & justification:** initialize the saved collection from `useLocalStorage`, persist collection changes, and do not persist transient `loading` status; use `/saved-locations` — «как в тз».
+- **Concepts explained:** an in-progress request is runtime state; on a fresh page load there is no request to resume.
+- **TODO:** decide duplicate-save behavior, what remains visible after a failed refresh, and the per-item loading presentation.
+
+## 2026-12-10 — Saved-list interaction behavior
+
+- **Did:** selected duplicate-save, refresh-error, and item-loading behavior; implementation pending.
+- **Options considered:** allow duplicate locations, prevent duplicates, or replace an existing entry; preserve cached weather on refresh failure or clear it; show a spinner with text or a skeleton while refreshing. Criteria: list clarity, availability of cached information, stale-data risk, and consistency of loading UI. Reading: `docs/TASK.md` → Features 3, 4, and 6.
+- **Decision & justification:** update an existing location — «красивее»; keep cached weather with an error message — «чтобы если что у пользователя остались хотя бы старые данные»; spinner with text — «красивее».
+- **Concepts explained:** a failed refresh can be represented separately from a prior successful cache, so the last known weather can remain visible alongside the error.
+- **TODO:** choose the identity fields for matching an existing location and which fields are replaced on save.
+
+## 2026-12-10 — Saved-location identity and update
+
+- **Did:** selected the matching rule and replacement behavior for saving a city that already exists.
+- **Options considered:** match by exact coordinates, normalized city name, or both; replace all saved fields or preserve the previous units. Criteria: avoiding duplicates, distinguishing same-name places, and honoring the current search units. Reading: `docs/TASK.md` → Feature 4.
+- **Decision & justification:** match by normalized city name — «практичнее»; replace all fields, including units — «город должен остаться».
+- **Concepts explained:** normalization lets case and surrounding whitespace differences compare as the same city name.
+- **TODO:** implement this identity rule in the reducer.
+
+## 2026-12-10 — Saved-location reducer foundation
+
+- **Did:** added the typed saved-location model and a pure reducer for add/update, remove, and per-item refresh status transitions; covered reducer behavior with focused unit tests.
+- **Options considered:** `useState` or `useReducer`; duplicate matching by coordinates/name; preserve or clear cached weather on refresh failure. Criteria and reading are recorded in the corresponding decisions above (`docs/hooks.md` → `useReducer`; `docs/TASK.md` → Feature 4).
+- **Decision & justification:** useReducer — «по тз»; normalized city-name matching — «практичнее»; replace existing fields including units — «город должен остаться»; retain cached weather on error — «чтобы если что у пользователя остались хотя бы старые данные».
+- **Concepts explained:** reducer actions make collection and status transitions pure and directly testable; failed refreshes can retain the last successful weather value.
+- **TODO:** connect reducer state to `useLocalStorage`, add save/remove/refetch UI, and wire React Router routes.
+
+## 2026-12-10 — Reducer persistence boundary
+
+- **Did:** selected the persistence-hook boundary for the saved collection; implementation pending.
+- **Options considered:** let `useLocalStorage` own reducer state and persistence, or keep reducer state in the app and use a separate load/save hook. Criteria: avoiding duplicate state, responsibility of the custom hook, and testability. Reading: `docs/hooks.md` → Custom Hooks and Advanced Hooks (`useReducer`).
+- **Decision & justification:** `useLocalStorage` owns the reducer and persistence — «практичнее».
+- **Concepts explained:** a custom hook can combine reducer state and persistence while exposing state and dispatch to its caller.
+- **TODO:** implement storage hydration and persistence without saving transient request status.
+
+## 2026-12-10 — Saved-location persistence hook
+
+- **Did:** implemented `useLocalStorage` to hydrate reducer state, persist stable location/cache fields, and reconstruct `success` or `idle` without storing transient status/error; added hook tests.
+- **Options considered:** hook-owned reducer/persistence or app-owned reducer with a separate persistence effect. Criteria and reading are recorded above (`docs/hooks.md` → Custom Hooks and `useReducer`).
+- **Decision & justification:** `useLocalStorage` owns reducer and persistence — «практичнее»; transient request state is not persisted.
+- **Concepts explained:** a codec separates persisted data from runtime-only state; cached weather determines the restored non-loading status.
+- **TODO:** connect persistence to the save action and saved page.
+
+## 2026-12-10 — SavedList item interactions
+
+- **Did:** added the saved-list UI with empty state, cached weather, remove action, per-item refresh/loading/error behavior, and cancellation on item unmount; extended the weather API model to include the saved weather code.
+- **Options considered:** selected behavior is recorded above: update existing cities by normalized name, preserve cached weather on refresh failure, show a spinner, disable repeat refresh during loading, use an in-item effect with `AbortController`. Reading: `docs/TASK.md` → Features 3, 4, and 6; `docs/hooks.md` → Basic Hooks (`useEffect`).
+- **Decision & justification:** spinner and update existing city — «красивее»; keep old weather on failure — «чтобы если что у пользователя остались хотя бы старые данные»; `AbortController` — «надёжнее»; in-item effect — «простота».
+- **Concepts explained:** each saved item owns an effect keyed by its request inputs; removing the item aborts its in-flight request. Imperial API temperatures are converted back to Celsius for the fixed cached-weather shape.
+- **TODO:** wire the saved list into `/saved-locations`, connect the App save button, and add route-level tests.
+
+## 2026-12-10 — Saved locations page and save action
+
+- **Did:** integrated the reducer-backed persistence hook into App; added the save-current-weather action, React Router links and routes (`/` and `/saved-locations`), and direct-route/save-flow tests.
+- **Options considered:** state-based view switching or React Router; selected route path `/saved-locations`; reducer-owned persistence; the options and criteria are recorded above. Reading: `docs/TASK.md` → Features 2, 4, and 5; official React Router docs.
+- **Decision & justification:** React Router — «чтобы использовать в будущем задании»; `/saved-locations` — «как в тз»; persist stable location/cache data without transient request state.
+- **Concepts explained:** `BrowserRouter` maps browser URLs to page components; saved weather is normalized to Celsius even when the search used imperial units.
+- **TODO:** saved-list feature and route-level interactions implemented; review the browser experience and coverage thresholds.
+
+## 2026-12-10 — Error Boundary design
+
+- **Did:** this decision was not reached during the saved-locations work.
+- **Options considered:** boundary placement, fallback/recovery behavior, and what to log versus show. Reading: `docs/README.md` → Error Boundary link.
+- **Decision & justification:** Unresolved (not the student's call) — the Error Boundary feature was not part of this implementation step.
+- **Concepts explained:** none.
+- **TODO:** revisit when implementing the Error Boundary feature.
