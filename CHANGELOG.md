@@ -232,3 +232,35 @@
 - **Decision & justification:** Unresolved (not the student's call) — the Error Boundary feature was not part of this implementation step.
 - **Concepts explained:** none.
 - **TODO:** revisit when implementing the Error Boundary feature.
+
+## 2026-12-11 — Error Boundary behavior
+
+- **Did:** chose to limit the boundary to the dashboard content, show an error message with a retry action, and log caught errors through `console.error`; implementation pending.
+- **Options considered:** place the boundary around the whole app, each route, or dashboard content; offer retry, navigation home, or page reload; log with `console.error` or a logging callback. Criteria: which UI should remain available after a failure, how users recover, and how the failure is recorded. Reading: `docs/README.md` → Error Boundary and `docs/TASK.md` → Feature 7.
+- **Decision & justification:** dashboard-only, message + retry, and `console.error` — «проще».
+- **Concepts explained:** an Error Boundary catches errors thrown while descendants render and replaces that subtree with fallback UI.
+- **TODO:** implement the boundary and the App error-test trigger.
+
+## 2026-12-11 — Error Boundary and test trigger
+
+- **Did:** added a class Error Boundary around the dashboard, a clear fallback with retry, error logging, and an App button that throws from a child render; added an RTL flow test for fallback, logging, and recovery.
+- **Options considered:** implementation follows the prior choice: dashboard-only boundary, message + retry, and `console.error`. Reading: `docs/README.md` → Error Boundary and `docs/TASK.md` → Feature 7.
+- **Decision & justification:** dashboard-only, message + retry, and `console.error` — «проще».
+- **Concepts explained:** Error Boundaries catch render errors in descendant components, but not errors thrown directly by event handlers; the test button changes child state so the error occurs during rendering.
+- **TODO:** none.
+
+## 2026-12-11 — Error details and trigger placement
+
+- **Did:** selected the fallback detail and the test trigger's position; implementation pending.
+- **Options considered:** place the trigger under the heading, navigation, or weather card; show a stable app-defined error code or the caught `Error.message`. Criteria: discoverability of the test action, clarity for users, and whether the displayed value is truly a code or a message. Reading: `docs/README.md` → Error Boundary and `docs/TASK.md` → Feature 7.
+- **Decision & justification:** display only the caught message with the accurate label “Error message” — «практичнее»; place the trigger under the heading, with no placement-specific justification given.
+- **Concepts explained:** JavaScript `Error` provides a `message`, not a standard `code` field; a custom code would need to be defined separately.
+- **TODO:** apply the selected placement and fallback label.
+
+## 2026-12-11 — Error message display and trigger position
+
+- **Did:** moved the test trigger beneath the dashboard title and displayed the caught `Error.message` in the fallback under the label “Error message”; updated the RTL assertion.
+- **Options considered:** see the preceding entry for placement and error-detail options and criteria.
+- **Decision & justification:** show the caught message — «практичнее»; trigger below the title — placement selected, reason not separately stated.
+- **Concepts explained:** the boundary keeps the caught error message in its state for fallback rendering; the message is distinct from a standardized error code.
+- **TODO:** none.

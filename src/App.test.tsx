@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { SAVED_LOCATIONS_STORAGE_KEY } from './savedLocations';
 import { fetchCurrentIpLocation } from './services/ipLocationService';
@@ -58,6 +58,10 @@ beforeEach(() => {
   vi.mocked(fetchWeather).mockResolvedValue(mockForecast);
 });
 
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
 describe('Dashboard route', () => {
   it('renders the starting heading', () => {
     renderApp();
@@ -74,6 +78,27 @@ describe('Dashboard route', () => {
       'metric',
       expect.any(AbortSignal),
     );
+  });
+
+  it('catches the test error and recovers when the user retries', async () => {
+    const user = userEvent.setup();
+    const logError = vi.spyOn(console, 'error').mockImplementation(() => {});
+    renderApp();
+
+    await user.click(screen.getByRole('button', { name: 'Trigger test error' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong');
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      /Error message:\s*Test error triggered from dashboard/u,
+    );
+    expect(logError).toHaveBeenCalledWith(
+      'ErrorBoundary caught an error',
+      expect.objectContaining({ message: 'Test error triggered from dashboard' }),
+      expect.any(Object),
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(screen.getByRole('button', { name: 'Trigger test error' })).toBeInTheDocument();
   });
 });
 

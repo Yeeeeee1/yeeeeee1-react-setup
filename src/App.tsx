@@ -1,6 +1,7 @@
 import { useState, type Dispatch } from 'react';
 import { Link, Navigate, Route, Routes } from 'react-router';
 import { SavedList } from './SavedList';
+import { ErrorBoundary } from './ErrorBoundary';
 import { WeatherCard } from './WeatherCard';
 import { useLocalStorage } from './hooks/useLocalStorage';
 import { useWeatherSearch } from './hooks/useWeatherSearch';
@@ -21,12 +22,13 @@ import {
  * assistant, and build it in small, understood steps. Replace this component as
  * you go, and record each decision in CHANGELOG.md.
  */
-function DashboardHeader() {
+function DashboardHeader({ showErrorTest }: { showErrorTest?: boolean }) {
   return (
     <header className="dashboard-header">
       <div>
         <p className="eyebrow">Weather dashboard</p>
         <h1 id="dashboard-title">Weather Dashboard</h1>
+        {showErrorTest && <ErrorTestButton />}
       </div>
       <span className="weather-icon" aria-hidden="true">
         ☀
@@ -147,6 +149,24 @@ function SaveWeatherButton({
   );
 }
 
+function ErrorTestButton() {
+  const [shouldThrow, setShouldThrow] = useState(false);
+
+  if (shouldThrow) {
+    throw new Error('Test error triggered from dashboard');
+  }
+
+  return (
+    <button
+      type="button"
+      className="search-button error-test-button"
+      onClick={() => setShouldThrow(true)}
+    >
+      Trigger test error
+    </button>
+  );
+}
+
 function DashboardPage({
   locations,
   dispatch,
@@ -159,34 +179,36 @@ function DashboardPage({
 
   return (
     <main className="app-shell">
-      <section className="weather-dashboard" aria-labelledby="dashboard-title">
-        <DashboardHeader />
-        <nav className="dashboard-navigation" aria-label="Dashboard navigation">
-          <Link to="/saved-locations">Saved locations ({locations.length})</Link>
-        </nav>
-        <SearchPanel
-          city={city}
-          unit={weatherSearch.unit}
-          onCityChange={setCity}
-          onUnitChange={weatherSearch.changeUnit}
-          onSearch={() => weatherSearch.startSearch(city)}
-        />
-        <WeatherCard
-          forecast={weatherSearch.forecast}
-          cityName={weatherSearch.cityName}
-          units={weatherSearch.unit}
-          loading={weatherSearch.loading}
-          error={weatherSearch.error}
-        />
-        <SaveWeatherButton
-          forecast={weatherSearch.forecast}
-          cityName={weatherSearch.cityName}
-          units={weatherSearch.unit}
-          loading={weatherSearch.loading}
-          error={weatherSearch.error}
-          dispatch={dispatch}
-        />
-      </section>
+      <ErrorBoundary>
+        <section className="weather-dashboard" aria-labelledby="dashboard-title">
+          <DashboardHeader showErrorTest />
+          <nav className="dashboard-navigation" aria-label="Dashboard navigation">
+            <Link to="/saved-locations">Saved locations ({locations.length})</Link>
+          </nav>
+          <SearchPanel
+            city={city}
+            unit={weatherSearch.unit}
+            onCityChange={setCity}
+            onUnitChange={weatherSearch.changeUnit}
+            onSearch={() => weatherSearch.startSearch(city)}
+          />
+          <WeatherCard
+            forecast={weatherSearch.forecast}
+            cityName={weatherSearch.cityName}
+            units={weatherSearch.unit}
+            loading={weatherSearch.loading}
+            error={weatherSearch.error}
+          />
+          <SaveWeatherButton
+            forecast={weatherSearch.forecast}
+            cityName={weatherSearch.cityName}
+            units={weatherSearch.unit}
+            loading={weatherSearch.loading}
+            error={weatherSearch.error}
+            dispatch={dispatch}
+          />
+        </section>
+      </ErrorBoundary>
     </main>
   );
 }

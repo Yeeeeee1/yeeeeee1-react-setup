@@ -344,6 +344,28 @@ input {
   margin-top: 18px;
 }
 
+.error-test-button {
+  margin-top: 16px;
+  background: #617c91;
+}
+
+.error-fallback {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+}
+
+.error-fallback h1 {
+  margin: 0;
+  color: #18324a;
+}
+
+.error-fallback p {
+  margin: 12px 0 20px;
+  color: #66849a;
+}
+
 .saved-location-remove:focus-visible,
 .saved-location-actions .search-button:focus-visible {
   outline: 3px solid rgba(68, 151, 201, 0.28);
