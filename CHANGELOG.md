@@ -296,3 +296,11 @@
 - **Decision & justification:** use `import.meta.env.BASE_URL` — «практичнее».
 - **Concepts explained:** Vite's asset base and React Router's basename serve different purposes but must use the same project-site prefix.
 - **TODO:** verify routing on the deployed Pages URL after the next workflow run.
+
+## 2026-12-14 — OpenWeather key in Pages build
+
+- **Did:** configured the GitHub Pages build to receive `VITE_OPENWEATHER_API_KEY` from a GitHub Actions secret.
+- **Options considered:** keep OpenWeather geocoding and pass its key through Actions, or replace it with a key-free geocoder. Criteria: the task's key-free API guidance, deployment without credentials, and exposure of `VITE_*` values in the client bundle. Reading: `docs/TASK.md` → API guidance.
+- **Decision & justification:** keep OpenWeather and pass the key through a GitHub Secret — «практичнее».
+- **Concepts explained:** Actions secrets keep values out of the repository, but `VITE_*` values are included in browser-visible build output.
+- **TODO:** rotate the credential shown in the editor selection, set the replacement as an Actions secret, and verify city search on Pages.

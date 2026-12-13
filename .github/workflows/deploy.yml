@@ -45,6 +45,7 @@ jobs:
         run: pnpm run build
         env:
           VITE_IPSTACK_ACCESS_KEY: ${{ secrets.VITE_IPSTACK_ACCESS_KEY }}
+          VITE_OPENWEATHER_API_KEY: ${{ secrets.VITE_OPENWEATHER_API_KEY }}
       - name: Setup Pages
         uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
       - name: Upload artifact
