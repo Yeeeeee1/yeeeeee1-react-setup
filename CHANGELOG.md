@@ -288,3 +288,11 @@
 - **Decision & justification:** Declined — retained `/functional-components_yeeeeee1/` but declined to clarify the exact hosted URL; justification still owed.
 - **Concepts explained:** GitHub Pages project-site paths are based on the repository name, not the source branch.
 - **TODO:** confirm the exact served URL before committing or deploying.
+
+## 2026-12-14 — Router base path for GitHub Pages
+
+- **Did:** set `BrowserRouter`'s `basename` from Vite's `BASE_URL` so routes resolve beneath the GitHub Pages project path.
+- **Options considered:** explicitly set the repository path or derive it from `import.meta.env.BASE_URL`. Criteria: keep the router's path prefix aligned with Vite's configured deployment base. Reading: `vite.config.ts` → `base`; `src/main.tsx` → `BrowserRouter`.
+- **Decision & justification:** use `import.meta.env.BASE_URL` — «практичнее».
+- **Concepts explained:** Vite's asset base and React Router's basename serve different purposes but must use the same project-site prefix.
+- **TODO:** verify routing on the deployed Pages URL after the next workflow run.
