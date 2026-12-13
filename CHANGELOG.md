@@ -264,3 +264,27 @@
 - **Decision & justification:** show the caught message — «практичнее»; trigger below the title — placement selected, reason not separately stated.
 - **Concepts explained:** the boundary keeps the caught error message in its state for fallback rendering; the message is distinct from a standardized error code.
 - **TODO:** none.
+
+## 2026-12-12 — GitHub Pages deployment target
+
+- **Did:** selected the GitHub Pages project-site URL `https://yeeee1.github.io/yeeee1-react-setup/`; deployment configuration changes are pending.
+- **Options considered:** publish at a repository path (`/<repository>/`) or at a domain root (`/`). Criteria: the actual Pages URL and how Vite resolves built asset paths. Reading: `docs/TASK.md` → Deploy and `README.md` → pnpm workflow.
+- **Decision & justification:** GitHub Pages project site — `https://yeeee1.github.io/yeeee1-react-setup/`.
+- **Concepts explained:** Vite's `base` must match the path prefix where a static app is hosted.
+- **TODO:** align Vite `base` and the Pages workflow with this URL; avoid an out-of-sync npm lockfile in this pnpm-only project.
+
+## 2026-12-12 — GitHub Pages package manager
+
+- **Did:** chose to update the Pages workflow to use pnpm, align Vite's base with the project-site path, and exclude the stale npm lockfile; implementation pending.
+- **Options considered:** keep the workflow on npm with a matching npm lockfile, or use the repository's existing pnpm manifest/lockfile and update the workflow. Criteria: dependency lockfile consistency, the repository's enforced package manager, and a successful Pages build. Reading: `README.md` → Quick start and Husky hooks; `docs/TASK.md` → Deploy.
+- **Decision & justification:** update the workflow to pnpm and exclude the stale npm lockfile — «так правильнее».
+- **Concepts explained:** `npm ci` requires a lockfile that exactly matches `package.json`; Vite assets must use the GitHub Pages project path.
+- **TODO:** implement and validate the deployment configuration, then commit and push it.
+
+## 2026-12-12 — GitHub Pages base path clarification
+
+- **Did:** paused deployment changes because the selected Vite base `/functional-components_yeeeeee1/` does not match the repository path, and the exact hosted URL was not confirmed.
+- **Options considered:** use the Pages path derived from the repository name or use the branch-name path only if a separate host/repository is configured for it. Criteria: the URL actually served by Pages and whether built assets resolve beneath that URL. Reading: `docs/TASK.md` → Deploy and GitHub Pages project-site URL behavior.
+- **Decision & justification:** Declined — retained `/functional-components_yeeeeee1/` but declined to clarify the exact hosted URL; justification still owed.
+- **Concepts explained:** GitHub Pages project-site paths are based on the repository name, not the source branch.
+- **TODO:** confirm the exact served URL before committing or deploying.
