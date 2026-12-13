@@ -19,7 +19,7 @@ import react from '@vitejs/plugin-react';
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
-  base: '/yeeeeee1-react-setup/',
+  base: '/functional-components_yeeeeee1/',
   test: {
     globals: true,
     environment: 'jsdom',
