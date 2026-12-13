@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter } from 'react-router';
+import { HashRouter, MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App';
 import { SAVED_LOCATIONS_STORAGE_KEY } from './savedLocations';
@@ -48,8 +48,34 @@ function renderApp(initialEntry = '/') {
   );
 }
 
+function renderHashApp(initialHash: string) {
+  window.location.hash = initialHash;
+  return render(
+    <HashRouter>
+      <App />
+    </HashRouter>,
+  );
+}
+
+function persistMinsk() {
+  window.localStorage.setItem(
+    SAVED_LOCATIONS_STORAGE_KEY,
+    JSON.stringify([
+      {
+        id: 'minsk-id',
+        name: 'Minsk',
+        latitude: 53.9,
+        longitude: 27.56,
+        units: 'metric',
+        weather: { tempC: 4, code: 2, fetchedAt: 100 },
+      },
+    ]),
+  );
+}
+
 beforeEach(() => {
   window.localStorage.clear();
+  window.location.hash = '';
   vi.mocked(fetchCurrentIpLocation).mockResolvedValue({
     city: 'Minsk',
     latitude: 53.9,
@@ -117,21 +143,17 @@ describe('Saved locations route', () => {
   });
 
   it('opens the saved locations page directly from its URL', () => {
-    window.localStorage.setItem(
-      SAVED_LOCATIONS_STORAGE_KEY,
-      JSON.stringify([
-        {
-          id: 'minsk-id',
-          name: 'Minsk',
-          latitude: 53.9,
-          longitude: 27.56,
-          units: 'metric',
-          weather: { tempC: 4, code: 2, fetchedAt: 100 },
-        },
-      ]),
-    );
-
+    persistMinsk();
     renderApp('/saved-locations');
+
+    expect(screen.getByRole('heading', { name: 'Saved locations' })).toBeInTheDocument();
+    expect(screen.getByText('4 °C')).toBeInTheDocument();
+    expect(fetchCurrentIpLocation).not.toHaveBeenCalled();
+  });
+
+  it('opens the saved locations page from a hash URL', () => {
+    persistMinsk();
+    renderHashApp('#/saved-locations');
 
     expect(screen.getByRole('heading', { name: 'Saved locations' })).toBeInTheDocument();
     expect(screen.getByText('4 °C')).toBeInTheDocument();

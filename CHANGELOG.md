@@ -304,3 +304,19 @@
 - **Decision & justification:** keep OpenWeather and pass the key through a GitHub Secret — «практичнее».
 - **Concepts explained:** Actions secrets keep values out of the repository, but `VITE_*` values are included in browser-visible build output.
 - **TODO:** rotate the credential shown in the editor selection, set the replacement as an Actions secret, and verify city search on Pages.
+
+## 2026-12-14 — Hash routing for GitHub Pages refresh
+
+- **Did:** selected hash-based routing to allow direct reloads of nested routes on GitHub Pages.
+- **Options considered:** retain `BrowserRouter` and add a Pages `404.html` fallback, use `HashRouter`, or move to hosting with SPA rewrites. Criteria: URL format, direct navigation/reload behavior, and hosting constraints. Reading: `docs/TASK.md` → Deploy; React Router documentation for `BrowserRouter` and `HashRouter`.
+- **Decision & justification:** use `HashRouter` — «так лучше».
+- **Concepts explained:** the fragment after `#` is handled by the browser and is not sent as a path to the static server, so Pages serves the app root on nested-route reloads.
+- **TODO:** verify that `/#/saved-locations` loads and survives refresh on the deployed site.
+
+## 2026-12-14 — Hash route regression test
+
+- **Did:** changed the entry point to `HashRouter` and added an RTL regression test for opening the saved-locations route from a hash URL.
+- **Options considered:** retain `BrowserRouter` with a Pages fallback, use `HashRouter`, or use a host with SPA rewrites; the URL and hosting criteria are recorded above.
+- **Decision & justification:** use `HashRouter` — «так лучше».
+- **Concepts explained:** a hash route keeps the browser URL state while the static host receives only the app-root request.
+- **TODO:** deploy the change and verify a hard refresh at `/#/saved-locations`.
