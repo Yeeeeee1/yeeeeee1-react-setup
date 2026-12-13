@@ -36,6 +36,7 @@ jobs:
           node-version: lts/*
           cache: 'npm'
       - name: Install dependencies
+        uses: pnpm/setup@v1
         run: pnpm ci
       - name: Build
         run: pnpm run build
