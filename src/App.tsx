@@ -11,8 +11,9 @@ import {
   type RouterHistory,
 } from '@tanstack/react-router';
 import { CharacterCard } from './components/CharacterCard';
+import { CharacterDetailCard } from './components/CharacterDetailCard';
 import { CharacterSearch } from './components/CharacterSearch';
-import { fetchCharacterPage } from './services/characterService';
+import { fetchCharacterPage, type Character } from './services/characterService';
 
 function RootLayout() {
   return (
@@ -59,19 +60,44 @@ function CharacterListPage() {
       <p className="catalog-summary">
         Page {page} of {characters.info.pages} · {characters.info.count} characters
       </p>
-      <ul className="character-grid" aria-label="Characters">
-        {characters.results.map((character) => (
-          <li key={character.id}>
-            <CharacterCard character={character} />
-          </li>
-        ))}
-      </ul>
+      <CharacterResults characters={characters.results} page={pageParam} search={search} />
       <CharacterPagination
         page={page}
         totalPages={characters.info.pages}
         onNavigate={navigateToPage}
       />
     </main>
+  );
+}
+
+function CharacterResults({
+  characters,
+  page,
+  search,
+}: {
+  characters: Character[];
+  page: string;
+  search: string;
+}) {
+  return (
+    <div className="catalog-layout">
+      <ul className="character-grid" aria-label="Characters">
+        {characters.map((character) => (
+          <li key={character.id}>
+            <Link
+              className="character-card-link"
+              to="/page/$page/character/$characterId"
+              params={{ page, characterId: String(character.id) }}
+              search={{ search }}
+              aria-label={`View details for ${character.name}`}
+            >
+              <CharacterCard character={character} />
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <Outlet />
+    </div>
   );
 }
 
@@ -106,6 +132,29 @@ function CharacterListPending() {
 function CharacterListError({ error }: { error: unknown }) {
   const message = error instanceof Error ? error.message : 'Unexpected error';
   return <p role="alert">Could not load characters: {message}</p>;
+}
+
+function CharacterDetailRoute() {
+  const { characterId } = characterDetailRoute.useParams();
+  const { page } = characterListRoute.useParams();
+  const { search } = characterListRoute.useSearch();
+  const navigate = useNavigate();
+
+  function closeDetail() {
+    void navigate({
+      to: '/page/$page',
+      params: { page },
+      search: { search },
+    });
+  }
+
+  return (
+    <CharacterDetailCard
+      key={characterId}
+      characterId={Number(characterId)}
+      onClose={closeDetail}
+    />
+  );
 }
 
 function NotFound() {
@@ -156,7 +205,16 @@ const characterListRoute = createRoute({
   component: CharacterListPage,
 });
 
-const routeTree = rootRoute.addChildren([indexRoute, characterListRoute]);
+const characterDetailRoute = createRoute({
+  getParentRoute: () => characterListRoute,
+  path: 'character/$characterId',
+  component: CharacterDetailRoute,
+});
+
+const routeTree = rootRoute.addChildren([
+  indexRoute,
+  characterListRoute.addChildren([characterDetailRoute]),
+]);
 
 export function createAppRouter(history: RouterHistory = createBrowserHistory()) {
   return createRouter({ routeTree, history });

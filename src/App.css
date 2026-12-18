@@ -88,6 +88,17 @@ button {
   cursor: pointer;
 }
 
+.catalog-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.catalog-layout:has(.character-detail-card) {
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+}
+
 .character-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
@@ -95,6 +106,19 @@ button {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.character-card-link {
+  display: block;
+  height: 100%;
+  border-radius: 14px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.character-card-link:focus-visible {
+  outline: 3px solid #168b9b;
+  outline-offset: 3px;
 }
 
 .character-card {
@@ -105,6 +129,54 @@ button {
   border-radius: 14px;
   background: #ffffff;
   box-shadow: 0 4px 14px rgb(26 39 52 / 7%);
+}
+
+.character-detail-card {
+  position: sticky;
+  top: 16px;
+  padding: 18px;
+  border: 1px solid #e1e6eb;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 4px 14px rgb(26 39 52 / 7%);
+}
+
+.character-detail-close {
+  display: block;
+  margin-left: auto;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  color: #ffffff;
+  background: #59636e;
+  cursor: pointer;
+}
+
+.character-detail-image {
+  display: block;
+  width: min(100%, 240px);
+  margin: 12px auto;
+  border-radius: 12px;
+}
+
+.character-detail-card h2 {
+  margin: 12px 0;
+}
+
+.character-detail-info {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+
+.character-detail-info dt {
+  color: #59636e;
+  font-size: 0.85rem;
+  font-weight: 650;
+}
+
+.character-detail-info dd {
+  margin: 2px 0 0;
 }
 
 .character-image {
@@ -193,5 +265,11 @@ button {
 
   .pagination button {
     min-width: 84px;
+  }
+}
+
+@media (max-width: 760px) {
+  .catalog-layout:has(.character-detail-card) {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

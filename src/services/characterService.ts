@@ -34,6 +34,11 @@ export interface CharacterPageQuery {
   signal?: AbortSignal;
 }
 
+export interface CharacterDetailQuery {
+  id: number;
+  signal?: AbortSignal;
+}
+
 const CHARACTERS_API_URL = 'https://rickandmortyapi.com/api/character';
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -100,6 +105,24 @@ export async function fetchCharacterPage({
   const payload: unknown = await response.json();
   if (!isCharacterPage(payload)) {
     throw new Error('Character API returned an invalid response');
+  }
+
+  return payload;
+}
+
+export async function fetchCharacterById({ id, signal }: CharacterDetailQuery): Promise<Character> {
+  if (!Number.isInteger(id) || id < 1) {
+    throw new Error('Character ID must be a positive integer');
+  }
+
+  const response = await fetch(`${CHARACTERS_API_URL}/${id}`, { signal });
+  if (!response.ok) {
+    throw new Error(`Character detail request failed with status ${response.status}`);
+  }
+
+  const payload: unknown = await response.json();
+  if (!isCharacter(payload)) {
+    throw new Error('Character API returned an invalid character');
   }
 
   return payload;

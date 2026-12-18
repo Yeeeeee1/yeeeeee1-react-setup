@@ -3,11 +3,32 @@ import userEvent from '@testing-library/user-event';
 import { createMemoryHistory, RouterProvider } from '@tanstack/react-router';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createAppRouter } from './App';
-import { fetchCharacterPage, type CharacterPage } from './services/characterService';
+import {
+  fetchCharacterById,
+  fetchCharacterPage,
+  type Character,
+  type CharacterPage,
+} from './services/characterService';
 
 vi.mock('./services/characterService', () => ({
+  fetchCharacterById: vi.fn(),
   fetchCharacterPage: vi.fn(),
 }));
+
+const rick: Character = {
+  id: 1,
+  name: 'Rick Sanchez',
+  status: 'Alive',
+  species: 'Human',
+  type: '',
+  gender: 'Male',
+  origin: { name: 'Earth (C-137)', url: '' },
+  location: { name: 'Citadel of Ricks', url: '' },
+  image: 'rick.png',
+  episode: [],
+  url: '',
+  created: '',
+};
 
 const characterPage: CharacterPage = {
   info: {
@@ -16,22 +37,7 @@ const characterPage: CharacterPage = {
     next: 'https://rickandmortyapi.com/api/character?page=2',
     prev: null,
   },
-  results: [
-    {
-      id: 1,
-      name: 'Rick Sanchez',
-      status: 'Alive',
-      species: 'Human',
-      type: '',
-      gender: 'Male',
-      origin: { name: 'Earth (C-137)', url: '' },
-      location: { name: 'Citadel of Ricks', url: '' },
-      image: 'rick.png',
-      episode: [],
-      url: '',
-      created: '',
-    },
-  ],
+  results: [rick],
 };
 
 function renderApp(initialEntry = '/page/1') {
@@ -41,6 +47,7 @@ function renderApp(initialEntry = '/page/1') {
 
 beforeEach(() => {
   window.scrollTo = vi.fn();
+  vi.mocked(fetchCharacterById).mockResolvedValue(rick);
   vi.mocked(fetchCharacterPage).mockResolvedValue(characterPage);
 });
 
@@ -80,6 +87,75 @@ describe('Character catalog route', () => {
       search: '',
       signal: expect.any(AbortSignal),
     });
+  });
+});
+
+describe('Character detail route', () => {
+  it('opens the detail card beside the list', async () => {
+    const user = userEvent.setup();
+    const { router } = renderApp('/page/2?search=rick');
+
+    await user.click(await screen.findByRole('link', { name: 'View details for Rick Sanchez' }));
+
+    expect(await screen.findByText('Citadel of Ricks')).toBeInTheDocument();
+    expect(fetchCharacterById).toHaveBeenCalledWith({
+      id: 1,
+      signal: expect.any(AbortSignal),
+    });
+    expect(router.state.location.pathname).toBe('/page/2/character/1');
+    expect(router.state.location.search).toEqual({ search: 'rick' });
+  });
+
+  it('closes the detail card and returns to the list URL', async () => {
+    const user = userEvent.setup();
+    const { router } = renderApp('/page/2/character/1?search=rick');
+
+    await screen.findByText('Citadel of Ricks');
+    await user.click(screen.getByRole('button', { name: 'Close character details' }));
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/page/2');
+    });
+    expect(router.state.location.search).toEqual({ search: 'rick' });
+    expect(screen.queryByRole('region', { name: 'Character details' })).not.toBeInTheDocument();
+  });
+});
+
+describe('Character detail URL', () => {
+  it('loads the selected character when opening its URL directly', async () => {
+    const { router } = renderApp('/page/2/character/1?search=rick');
+
+    expect(await screen.findByText('Citadel of Ricks')).toBeInTheDocument();
+    expect(screen.getByText('Page 2 of 42 · 826 characters')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/page/2/character/1');
+    expect(fetchCharacterById).toHaveBeenCalledWith({
+      id: 1,
+      signal: expect.any(AbortSignal),
+    });
+  });
+});
+
+describe('Character detail request state', () => {
+  it('shows a loading indicator while the detail request is pending', async () => {
+    const user = userEvent.setup();
+    vi.mocked(fetchCharacterById).mockImplementation(() => new Promise<Character>(() => {}));
+    renderApp();
+
+    await user.click(await screen.findByRole('link', { name: 'View details for Rick Sanchez' }));
+
+    expect(await screen.findByText('Loading character details...')).toBeInTheDocument();
+  });
+
+  it('shows an error when the detail request fails', async () => {
+    const user = userEvent.setup();
+    vi.mocked(fetchCharacterById).mockRejectedValueOnce(new Error('Service unavailable'));
+    renderApp();
+
+    await user.click(await screen.findByRole('link', { name: 'View details for Rick Sanchez' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Could not load character: Service unavailable',
+    );
   });
 });
 

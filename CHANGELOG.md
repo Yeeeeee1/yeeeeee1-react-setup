@@ -14,7 +14,7 @@
 - **Options considered:** data mode with loaders/actions or declarative mode with component-driven fetching. Criteria: app size, where loading/errors are handled, and request testability. Reading: `docs/router.md` → Getting Started and API Reference (`RouterProvider` / `Route`).
 - **Decision & justification:** data mode — «проще представлять пути в виде объекта».
 - **Concepts explained:** route loaders fetch route data before rendering the route; route-level error handling can keep request state close to route configuration.
-- **TODO:** choose the URL schema for pagination, search, and selected-character detail before implementing those routes.
+- **TODO:** URL schema selected; no further router choice is pending.
 
 ## 2026-12-18 — Router choice revision
 
@@ -22,7 +22,7 @@
 - **Options considered:** React Router or TanStack Router. Criteria: APIs for nested layouts, params and search params; data-loading model; learning cost; and fit with later state/query choices. Reading: `docs/TASK.md` → TanStack Router official documentation.
 - **Decision & justification:** TanStack Router — «больше преимуществ, хочу попробовать эту технологию».
 - **Concepts explained:** router-specific loading and route configuration choices need to be evaluated against the selected router's API.
-- **TODO:** choose the URL schema for pagination, search, and selected-character detail before implementing those routes.
+- **TODO:** URL schema selected; no further router choice is pending.
 
 ## 2026-12-18 — Character catalog URL schema
 
@@ -30,7 +30,7 @@
 - **Options considered:** put pagination/search/detail state in query params, or put page/detail in the path and search in the query. Criteria: shareable URLs, Back/Forward, no-selection state, and resetting page on search changes. Reading: `docs/TASK.md` → TanStack Router docs for route params and search params.
 - **Decision & justification:** `/page/2/character/1?search=rick` — «красивее».
 - **Concepts explained:** path params identify a route resource, while query params represent additional filter state.
-- **TODO:** sketch and implement the typed character API service and card/list UI in small steps.
+- **TODO:** detail route and view are implemented; verify the user-facing preview.
 
 ## 2026-12-18 — Character list loading and card summary
 
@@ -38,7 +38,7 @@
 - **Options considered:** fetch route data in a loader or from a component/hook; show every API field in list cards or keep cards concise and show full data in detail. Criteria: request alignment with URL, loading/error handling, testability, and list readability. Reading: `docs/TASK.md` → Features 3–5; TanStack Router data-loading docs; Rick and Morty API Character docs.
 - **Decision & justification:** use a route loader — «правильнее если loader будет в router»; summary cards with remaining fields in detail — «красивее».
 - **Concepts explained:** the character-list endpoint returns pagination metadata and a `results` array; the route loader reads page/search route state, and abort signals cancel stale navigation requests.
-- **TODO:** add the detail route/view and verify the user-facing preview.
+- **TODO:** detail route and view are implemented; verify the user-facing preview.
 
 ## 2026-12-18 — E2E scope not reached
 
@@ -54,4 +54,12 @@
 - **Options considered:** submit a controlled form or update the URL and request with a debounce while typing. Criteria: request timing, API call frequency, URL synchronization, and Back/Forward behavior. Reading: `docs/TASK.md` → Features 3 and 5; TanStack Router Search Params docs.
 - **Decision & justification:** submit by button or Enter — «классический понятный вариант».
 - **Concepts explained:** route navigation keeps the query in the URL and resets pagination in the same navigation; remounting the input when the URL query changes keeps the draft synchronized with Back/Forward navigation.
-- **TODO:** add the detail route/view and verify the user-facing preview.
+- **TODO:** detail route and view are implemented; verify the user-facing preview.
+
+## 2026-12-18 — Detail data loading choice
+
+- **Did:** added an ID-based character API request and a detail card that fetches its character, shows loading/error states, and displays the profile fields. Nested route links open the card beside the paginated list; its close control returns to the same page and search URL.
+- **Options considered:** load detail data in the nested route loader and pass a `Character` to a presentational card, or let the detail component fetch by ID and own loading/error state. Criteria: which layer owns the request, loading/error handling, and component testability. Reading: `docs/TASK.md` → Feature 4; TanStack Router docs for nested routes and loaders.
+- **Decision & justification:** component-owned loading — «для второстепенных компонентов лучше держать loader в самих компонентах».
+- **Concepts explained:** the character ID in the URL supports opening/reloading the selected detail directly; component-owned fetching keeps the request and its loading/error state in the detail component, while the parent route renders it through `Outlet`.
+- **TODO:** verify the user-facing preview; About page and E2E work remain.
