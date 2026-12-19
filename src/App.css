@@ -45,6 +45,40 @@ button {
   font-size: clamp(2rem, 6vw, 3.2rem);
 }
 
+.site-navigation {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.site-navigation a {
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: #116c78;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.site-navigation a:hover,
+.site-navigation a:focus-visible {
+  background: #e2f2f3;
+}
+
+.about-page {
+  max-width: 640px;
+  margin: 32px auto;
+  padding: 24px;
+  border: 1px solid #e1e6eb;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 4px 14px rgb(26 39 52 / 7%);
+}
+
+.about-page h2 {
+  margin-top: 0;
+}
+
 .catalog-summary {
   color: #59636e;
   font-weight: 650;

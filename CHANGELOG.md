@@ -63,3 +63,27 @@
 - **Decision & justification:** component-owned loading — «для второстепенных компонентов лучше держать loader в самих компонентах».
 - **Concepts explained:** the character ID in the URL supports opening/reloading the selected detail directly; component-owned fetching keeps the request and its loading/error state in the detail component, while the parent route renders it through `Outlet`.
 - **TODO:** verify the user-facing preview; About page and E2E work remain.
+
+## 2026-12-19 — About page content
+
+- **Did:** added the `/about` route with a shared-layout navigation link, author display name, GitHub profile, and RS School React course link.
+- **Options considered:** show only an author name and short project description, or add selected public profile links. Criteria: accuracy, privacy, and what information to present. Reading: `docs/TASK.md` → Feature 6; TanStack Router official docs → `Link`.
+- **Decision & justification:** minimal content with display name `Yeeeeee1` and the supplied GitHub profile; justification declined — «неважно просто любая информация». Justification still owed.
+- **Concepts explained:** a route-linked About page can be registered alongside the catalog routes and linked from the shared layout.
+- **TODO:** E2E work remains.
+
+## 2026-12-19 — Extract About page component
+
+- **Did:** moved the About page UI from `App.tsx` into the separate `AboutPage` component without changing its route or content.
+- **Options considered:** place the route-specific component in `src/components/` alongside existing UI components, or add a `src/pages/` directory. Criteria: consistency with the existing project structure and whether route pages need a separate grouping. Reading: `src/components/CharacterDetailCard.tsx`; `docs/TASK.md` → Feature 6.
+- **Decision & justification:** `src/components/AboutPage.tsx` — «компонентность».
+- **Concepts explained:** extracting a component into its own module keeps the route definition separate from its page markup.
+- **TODO:** E2E work remains.
+
+## 2026-12-19 — Extract 404 page component
+
+- **Did:** extracted the root not-found UI into `src/components/NotFoundPage.tsx`; unknown routes still show the same message and catalog link.
+- **Options considered:** place the route-specific component in `src/components/` alongside `AboutPage` and other UI components, or add a `src/pages/` directory. Criteria: consistency with the existing structure and whether route pages need a separate grouping. Reading: `src/components/AboutPage.tsx`; `docs/TASK.md` → Feature 7.
+- **Decision & justification:** `src/components/NotFoundPage.tsx` — «компонентность».
+- **Concepts explained:** TanStack root `notFoundComponent` renders for unknown paths, while the component owns the 404 page markup.
+- **TODO:** E2E work remains.

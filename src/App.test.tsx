@@ -51,6 +51,40 @@ beforeEach(() => {
   vi.mocked(fetchCharacterPage).mockResolvedValue(characterPage);
 });
 
+describe('About route', () => {
+  it('renders the About page from its navigation link', async () => {
+    const user = userEvent.setup();
+    renderApp('/page/1');
+
+    await user.click(await screen.findByRole('link', { name: 'About' }));
+
+    expect(await screen.findByRole('heading', { name: 'About' })).toBeInTheDocument();
+    expect(screen.getByText('Created by Yeeeeee1.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'GitHub profile' })).toHaveAttribute(
+      'href',
+      'https://github.com/Yeeeeee1',
+    );
+    expect(screen.getByRole('link', { name: 'RS School React course' })).toHaveAttribute(
+      'href',
+      'https://rs.school/courses/reactjs',
+    );
+  });
+});
+
+describe('Not found route', () => {
+  it('shows a 404 page and links back to the character catalog', async () => {
+    const user = userEvent.setup();
+    const { router } = renderApp('/unknown-route');
+
+    expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('link', { name: 'Back to the character catalog' }));
+
+    expect(await screen.findByText('Page 1 of 42 · 826 characters')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/page/1');
+  });
+});
+
 describe('Character catalog route', () => {
   it('redirects the app root to the first paginated page', async () => {
     renderApp('/');

@@ -10,9 +10,11 @@ import {
   useNavigate,
   type RouterHistory,
 } from '@tanstack/react-router';
+import { AboutPage } from './components/AboutPage';
 import { CharacterCard } from './components/CharacterCard';
 import { CharacterDetailCard } from './components/CharacterDetailCard';
 import { CharacterSearch } from './components/CharacterSearch';
+import { NotFoundPage } from './components/NotFoundPage';
 import { fetchCharacterPage, type Character } from './services/characterService';
 
 function RootLayout() {
@@ -21,6 +23,12 @@ function RootLayout() {
       <header className="catalog-header">
         <p>Rick and Morty</p>
         <h1>Character Catalog</h1>
+        <nav className="site-navigation" aria-label="Main navigation">
+          <Link to="/page/$page" params={{ page: '1' }} search={{ search: '' }}>
+            Characters
+          </Link>
+          <Link to="/about">About</Link>
+        </nav>
       </header>
       <Outlet />
     </div>
@@ -157,20 +165,9 @@ function CharacterDetailRoute() {
   );
 }
 
-function NotFound() {
-  return (
-    <main>
-      <h2>Page not found</h2>
-      <Link to="/page/$page" params={{ page: '1' }} search={{ search: '' }}>
-        Back to the character catalog
-      </Link>
-    </main>
-  );
-}
-
 const rootRoute = createRootRoute({
   component: RootLayout,
-  notFoundComponent: NotFound,
+  notFoundComponent: NotFoundPage,
 });
 
 const indexRoute = createRoute({
@@ -179,6 +176,12 @@ const indexRoute = createRoute({
   beforeLoad: () => {
     throw redirect({ href: '/page/1' });
   },
+});
+
+const aboutRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/about',
+  component: AboutPage,
 });
 
 const characterListRoute = createRoute({
@@ -213,6 +216,7 @@ const characterDetailRoute = createRoute({
 
 const routeTree = rootRoute.addChildren([
   indexRoute,
+  aboutRoute,
   characterListRoute.addChildren([characterDetailRoute]),
 ]);
 
