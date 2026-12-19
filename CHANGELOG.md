@@ -90,7 +90,7 @@
 
 ## 2026-12-19 — Deployment platform
 
-- **Did:** configured GitHub Pages deployment, a Vite base path supplied through `VITE_BASE_PATH`, and router base-path handling; retained and completed the local workflow draft.
+- **Did:** configured router base-path handling for the repository's existing module Pages workflow; its build command supplies the module-specific Vite base path.
 - **Options considered:** GitHub Pages with Actions, or Netlify/Vercel with platform rewrites. Criteria: public URL, deployment updates, and direct nested-route/reload support. Reading: `docs/TASK.md` → Technical Requirement 5; Vite static deployment docs; GitHub Pages docs.
 - **Decision & justification:** GitHub Pages — «легче задеплоить для проверки».
 - **Concepts explained:** project Pages sites need a Vite base path; client-side nested routes need an `index.html` fallback.
@@ -98,8 +98,16 @@
 
 ## 2026-12-19 — Deployment branch
 
-- **Did:** configured `routing_yeeeeee1` as the only deployment trigger branch and added an `index.html` copy as the Pages 404 fallback.
+- **Did:** initially selected `routing_yeeeeee1` as the trigger for a standalone deployment workflow; this was superseded after finding the shared course-module publisher.
 - **Options considered:** deploy on pushes to `routing_yeeeeee1`, to `routing` after PR merge, or to both. Criteria: which branch is authoritative for the live app and when changes should be published. Reading: `docs/TASK.md` → Technical Requirements for branch and PR workflow.
 - **Decision & justification:** deploy only from `routing_yeeeeee1` — «нам нужен только routing_yeeeeee1».
 - **Concepts explained:** GitHub Actions branch filters determine which pushes trigger a deployment.
 - **TODO:** verify the GitHub Pages Actions deployment and add the resulting live URL to the PR description.
+
+## 2026-12-19 — Shared Pages deployment
+
+- **Did:** selected the repository's existing course-module Pages aggregator as the sole publisher and removed the branch-specific workflow that would replace the shared site.
+- **Options considered:** keep one shared Pages site with modules in separate path prefixes, or deploy Routing to a separate Pages site/repository or host. Criteria: shared URL and module paths versus independent deployments. Reading: `main/.github/workflows/pages.yml`; `.github/workflows/deploy.yml`.
+- **Decision & justification:** use the shared aggregator — «практичнее».
+- **Concepts explained:** the aggregator stores each module build under its own directory and serializes publication, while a second workflow deploying a standalone artifact can replace the whole shared site.
+- **TODO:** verify the aggregator's Routing deployment and update the PR description.
