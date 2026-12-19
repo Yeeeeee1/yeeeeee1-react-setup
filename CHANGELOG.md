@@ -87,3 +87,19 @@
 - **Decision & justification:** `src/components/NotFoundPage.tsx` — «компонентность».
 - **Concepts explained:** TanStack root `notFoundComponent` renders for unknown paths, while the component owns the 404 page markup.
 - **TODO:** E2E work remains.
+
+## 2026-12-19 — Deployment platform
+
+- **Did:** configured GitHub Pages deployment, a Vite base path supplied through `VITE_BASE_PATH`, and router base-path handling; retained and completed the local workflow draft.
+- **Options considered:** GitHub Pages with Actions, or Netlify/Vercel with platform rewrites. Criteria: public URL, deployment updates, and direct nested-route/reload support. Reading: `docs/TASK.md` → Technical Requirement 5; Vite static deployment docs; GitHub Pages docs.
+- **Decision & justification:** GitHub Pages — «легче задеплоить для проверки».
+- **Concepts explained:** project Pages sites need a Vite base path; client-side nested routes need an `index.html` fallback.
+- **TODO:** verify the GitHub Pages Actions deployment and add the resulting live URL to the PR description.
+
+## 2026-12-19 — Deployment branch
+
+- **Did:** configured `routing_yeeeeee1` as the only deployment trigger branch and added an `index.html` copy as the Pages 404 fallback.
+- **Options considered:** deploy on pushes to `routing_yeeeeee1`, to `routing` after PR merge, or to both. Criteria: which branch is authoritative for the live app and when changes should be published. Reading: `docs/TASK.md` → Technical Requirements for branch and PR workflow.
+- **Decision & justification:** deploy only from `routing_yeeeeee1` — «нам нужен только routing_yeeeeee1».
+- **Concepts explained:** GitHub Actions branch filters determine which pushes trigger a deployment.
+- **TODO:** verify the GitHub Pages Actions deployment and add the resulting live URL to the PR description.
