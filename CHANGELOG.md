@@ -215,3 +215,11 @@
 - **Decision & justification:** add reload persistence, page reset, and Enter submission — «максимальное покрытие тестами».
 - **Concepts explained:** Enter submits the search form; reload should reconstruct the field and results from the URL query.
 - **TODO:** all four search scenarios pass in the latest full E2E run; clearing, whitespace normalization, and no-results cases remain unselected.
+
+## 2026-12-21 — Omit empty search from the URL
+
+- **Did:** made catalog links and navigation omit the `search` query parameter when its value is empty; added an E2E check for clearing the search.
+- **Options considered:** always serialize `search`, including as an empty value, or omit it when empty. Criteria: URL clarity, canonical representation, and browser history behavior. Reading: `docs/router.md` → URL values / `useSearchParams`.
+- **Decision & justification:** omit the empty parameter — «красивее».
+- **Concepts explained:** the route can still interpret an absent `search` parameter as an empty string while keeping the URL free of `?search=`.
+- **TODO:** none for this change; all 20 E2E tests, 18 unit tests, formatting, and build pass. Lint passes with existing regex and Promise-executor warnings.

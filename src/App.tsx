@@ -24,7 +24,7 @@ function RootLayout() {
         <p>Rick and Morty</p>
         <h1>Character Catalog</h1>
         <nav className="site-navigation" aria-label="Main navigation">
-          <Link to="/page/$page" params={{ page: '1' }} search={{ search: '' }}>
+          <Link to="/page/$page" params={{ page: '1' }} search={{ search: undefined }}>
             Characters
           </Link>
           <Link to="/about">About</Link>
@@ -37,7 +37,8 @@ function RootLayout() {
 
 function CharacterListPage() {
   const { page: pageParam } = characterListRoute.useParams();
-  const { search } = characterListRoute.useSearch();
+  const { search: searchParam } = characterListRoute.useSearch();
+  const search = searchParam ?? '';
   const characters = characterListRoute.useLoaderData();
   const navigate = useNavigate();
   const page = Number(pageParam);
@@ -50,7 +51,7 @@ function CharacterListPage() {
     void navigate({
       to: '/page/$page',
       params: { page: String(nextPage) },
-      search: { search },
+      search: { search: search || undefined },
     });
   }
 
@@ -58,7 +59,7 @@ function CharacterListPage() {
     void navigate({
       to: '/page/$page',
       params: { page: '1' },
-      search: { search: query },
+      search: { search: query || undefined },
     });
   }
 
@@ -96,7 +97,7 @@ function CharacterResults({
               className="character-card-link"
               to="/page/$page/character/$characterId"
               params={{ page, characterId: String(character.id) }}
-              search={{ search }}
+              search={{ search: search || undefined }}
               aria-label={`View details for ${character.name}`}
             >
               <CharacterCard character={character} />
@@ -145,14 +146,15 @@ function CharacterListError({ error }: { error: unknown }) {
 function CharacterDetailRoute() {
   const { characterId } = characterDetailRoute.useParams();
   const { page } = characterListRoute.useParams();
-  const { search } = characterListRoute.useSearch();
+  const { search: searchParam } = characterListRoute.useSearch();
+  const search = searchParam ?? '';
   const navigate = useNavigate();
 
   function closeDetail() {
     void navigate({
       to: '/page/$page',
       params: { page },
-      search: { search },
+      search: { search: search || undefined },
     });
   }
 
@@ -188,9 +190,10 @@ const characterListRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/page/$page',
   validateSearch: (search: Record<string, unknown>) => ({
-    search: typeof search.search === 'string' ? search.search.trim() : '',
+    search:
+      typeof search.search === 'string' && search.search.trim() ? search.search.trim() : undefined,
   }),
-  loaderDeps: ({ search }) => ({ search: search.search }),
+  loaderDeps: ({ search }) => ({ search: search.search ?? '' }),
   loader: ({ params, deps, abortController }) => {
     const page = Number(params.page);
     if (!Number.isInteger(page) || page < 1) {

@@ -39,7 +39,7 @@ test('show details', async ({ page }) => {
   });
   await characterLink.click();
 
-  await expect(page).toHaveURL(/\/page\/1\/character\/1\?search=/);
+  await expect(page).toHaveURL('/page/1/character/1');
   await expect(
     page.getByTestId('detail').getByRole('heading', { name: 'Character 1' }),
   ).toBeVisible();

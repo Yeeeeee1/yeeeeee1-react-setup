@@ -50,7 +50,7 @@ test('pagination next working', async ({ page }) => {
   await expect(pagination.getByRole('button', { name: 'Previous' })).toBeDisabled();
 
   await pagination.getByRole('button', { name: 'Next' }).click();
-  await expect(page).toHaveURL('/page/2?search=');
+  await expect(page).toHaveURL('/page/2');
   await expect(pagination).toContainText('Page 2 /');
 });
 
@@ -63,11 +63,11 @@ test('pagination previous working', async ({ page }) => {
   await expect(pagination).toContainText('Page 2 /');
   await expect(pagination.getByRole('button', { name: 'Previous' })).toBeEnabled();
   await pagination.getByRole('button', { name: 'Previous' }).click();
-  await expect(page).toHaveURL('/page/1?search=');
+  await expect(page).toHaveURL('/page/1');
 
   await expect(pagination.getByRole('button', { name: 'Previous' })).toBeDisabled();
   await pagination.getByRole('button', { name: 'Next' }).click();
-  await expect(page).toHaveURL(/\/page\/2\?search=/);
+  await expect(page).toHaveURL('/page/2');
   await expect(pagination).toContainText('Page 2 /');
 });
 

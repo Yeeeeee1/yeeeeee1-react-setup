@@ -107,3 +107,17 @@ test('keydown enter should search', async ({ page }) => {
   await expect(searchBox).toHaveValue('Morty');
   await expect(page.getByRole('link', { name: 'View details for Morty Smith' })).toBeVisible();
 });
+
+test('empty search should be omitted from the URL', async ({ page }) => {
+  await page.goto('/page/1?search=Morty');
+
+  const searchBox = page.getByRole('searchbox', {
+    name: 'Search characters by name',
+  });
+  await searchBox.fill('');
+  await page.getByRole('button', { name: 'Search' }).click();
+
+  await expect(page).toHaveURL('/page/1');
+  await expect(searchBox).toHaveValue('');
+  await expect(page.getByRole('link', { name: 'View details for Morty Smith' })).toBeVisible();
+});
