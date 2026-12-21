@@ -89,7 +89,7 @@ function CharacterResults({
 }) {
   return (
     <div className="catalog-layout">
-      <ul className="character-grid" aria-label="Characters">
+      <ul className="character-grid" aria-label="Characters" data-testid="character-cards">
         {characters.map((character) => (
           <li key={character.id}>
             <Link
@@ -221,7 +221,11 @@ const routeTree = rootRoute.addChildren([
 ]);
 
 export function createAppRouter(history: RouterHistory = createBrowserHistory()) {
-  return createRouter({ routeTree, history, basepath: import.meta.env.BASE_URL });
+  return createRouter({
+    routeTree,
+    history,
+    basepath: import.meta.env.BASE_URL,
+  });
 }
 
 const router = createAppRouter();

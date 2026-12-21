@@ -9,7 +9,7 @@ interface CharacterDetailCardProps {
 
 function CharacterDetailContent({ character }: { character: Character }) {
   return (
-    <article>
+    <article data-testid="detail">
       <img className="character-detail-image" src={character.image} alt="" />
       <h2>{character.name}</h2>
       <dl className="character-detail-info">
@@ -55,7 +55,10 @@ export function CharacterDetailCard({ characterId, onClose }: CharacterDetailCar
 
     async function loadCharacter() {
       try {
-        const result = await fetchCharacterById({ id: characterId, signal: controller.signal });
+        const result = await fetchCharacterById({
+          id: characterId,
+          signal: controller.signal,
+        });
         if (!controller.signal.aborted) {
           setCharacter(result);
         }

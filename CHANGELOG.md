@@ -111,3 +111,75 @@
 - **Decision & justification:** use the shared aggregator — «практичнее».
 - **Concepts explained:** the aggregator stores each module build under its own directory and serializes publication, while a second workflow deploying a standalone artifact can replace the whole shared site.
 - **TODO:** verify the aggregator's Routing deployment and update the PR description.
+
+## 2026-12-21 — 404 E2E coverage
+
+- **Did:** reviewed the existing direct-unknown-route and return-to-catalog scenario; no test code changed.
+- **Options considered:** keep the single scenario with more precise assertions, or add coverage for reloading a nested unknown URL. Criteria: distinct user-visible behavior, requirement coverage, and avoiding redundant cases. Reading: `docs/TASK.md` → Features 7 and 9; `docs/README.md` → Playwright.
+- **Decision & justification:** add a nested unknown URL reload check — «максимально тестов».
+- **Concepts explained:** direct navigation and reloading an unknown nested URL exercise whether the app's 404 handling still works after a full page request.
+- **TODO:** student added the direct-route, nested-route, and reload cases; `pnpm exec playwright test e2e/404page.spec.ts` passed all four. Consider whether to keep the duplicated cases or focus on distinct behaviors; broader E2E journey coverage and spec organization remain open.
+
+## 2026-12-21 — Pagination E2E coverage
+
+- **Did:** selected pagination behaviors and started implementing the Next/Previous scenarios in `e2e/pagination.spec.ts`.
+- **Options considered:** Next/Previous with URL and visible-page checks; reload and Back/Forward; disabled boundary buttons; preserving search during pagination. Criteria: required user-visible behavior, distinct coverage, and interaction with the separate search spec. Reading: `docs/TASK.md` → Features 3 and 9; `docs/README.md` → Playwright.
+- **Decision & justification:** cover all four behaviors and use the live API — «я выбрал все нужные тесты, а через API будет практичнее».
+- **Concepts explained:** pagination is represented by the `/page/:page` path, while search is a query parameter; live API responses can vary with external service availability.
+- **TODO:** the Next/Previous tests now pass with the route-intercepted fixture. Reload/history, boundary, and search-preservation cases remain open; the visible page-1 indicator after clicking Previous is not asserted explicitly.
+
+## 2026-12-21 — Pagination data strategy revision
+
+- **Did:** changed the pagination-test data strategy from live API requests to Playwright route interception; `beforeEach` now returns a typed fixture for requested pages.
+- **Options considered:** keep real API requests or intercept the list endpoint and return controlled data. Criteria: real-service integration versus repeatability of pagination behavior. Reading: `docs/README.md` → Playwright.
+- **Decision & justification:** use `page.route` — «Playwright рекомендует».
+- **Concepts explained:** a route handler must be registered before navigation, match the request including its query string, and return data accepted by the application's runtime validation.
+- **TODO:** the targeted pagination run passed (2 tests); finish the remaining planned pagination coverage.
+
+## 2026-12-21 — Defer remaining pagination coverage
+
+- **Did:** paused pagination work after the initial Next/Previous checks to move to detail-view E2E planning.
+- **Options considered:** continue remaining pagination cases now, or defer them while working on detail-view coverage.
+- **Decision & justification:** Deferred by student — «потом доделаю»; revisit after showDetails.
+- **Concepts explained:** none.
+- **TODO:** complete pagination reload/history, boundary, and search-preservation checks later.
+
+## 2026-12-21 — Detail opening E2E scope
+
+- **Did:** selected and implemented the initial detail-view journey with list and detail route fixtures in `e2e/showDetails.spec.ts`.
+- **Options considered:** open a detail from a card and verify URL/content; close while preserving list state; direct-link/reload; loading state; error state. Criteria: Feature 4 coverage, URL-driven behavior, and distinct user-visible outcomes. Reading: `docs/TASK.md` → Features 4 and 9; `docs/README.md` → Playwright.
+- **Decision & justification:** start with opening a card and matching the detail to its URL — «пока базово потом добавлю больше».
+- **Concepts explained:** the character link includes route params, and the nested detail renders alongside the list.
+- **TODO:** the open-detail scenario passes in the full E2E run; close, direct-link/reload, loading, and error cases remain open.
+
+## 2026-12-21 — Detail E2E data source
+
+- **Did:** selected Playwright route interception for the detail request; no spec code changed.
+- **Options considered:** call the live detail endpoint or intercept it with a controlled response. Criteria: real-service integration versus repeatability. Reading: `docs/README.md` → Playwright.
+- **Decision & justification:** intercept the detail request with `page.route` — «рекомендация Playwright».
+- **Concepts explained:** route interception can make the detail response deterministic, but does not validate the live API.
+- **TODO:** the detail route fixture is implemented; the full E2E run passes. No live detail API integration is covered.
+
+## 2026-12-21 — Detail list E2E data source
+
+- **Did:** selected Playwright route interception for the character-list request as well as the detail request; no spec code changed.
+- **Options considered:** keep the list request live or intercept both list and detail requests. Criteria: real list-service integration versus repeatability of the full card-to-detail flow. Reading: `docs/README.md` → Playwright.
+- **Decision & justification:** intercept the list request too — «рекомендация Playwright».
+- **Concepts explained:** both endpoints must return schema-valid responses for a deterministic card-opening journey.
+- **TODO:** the list and detail fixtures now match, and the full E2E run passes; decide whether fixture helpers should be shared with pagination.
+
+## 2026-12-21 — Search E2E scope
+
+- **Did:** selected search E2E behaviors and added an initial route fixture and search test in `e2e/search.spec.ts`.
+- **Options considered:** search updates URL/input/results; new search resets pagination; query survives reload; clearing search restores the unfiltered list. Criteria: URL synchronization, Feature 3 page-reset behavior, and distinct user-visible coverage. Reading: `docs/TASK.md` → Features 3, 5, and 9; `docs/README.md` → Playwright.
+- **Decision & justification:** cover URL/input/results and reload persistence, using `page.route` fixtures — «рекомендация playwright».
+- **Concepts explained:** search submission navigates to page 1 with the query in the URL; `page.route` can provide deterministic responses.
+- **TODO:** the current search scenario passes in the full E2E run; reload persistence and page-reset cases remain to be implemented.
+
+## 2026-12-21 — Search page-reset coverage
+
+- **Did:** assigned the page-reset-on-search behavior to `search.spec.ts`; no test code changed.
+- **Options considered:** cover it in the search spec, cover it later in pagination, or defer. Criteria: alignment with the user action and avoiding duplicate assertions. Reading: `docs/TASK.md` → Features 3 and 5.
+- **Decision & justification:** include the page-reset behavior in `search.spec.ts` — «пусть будет тест».
+- **Concepts explained:** submitting a new search navigates to page 1 while updating the query parameter.
+- **TODO:** implement the page-reset case with route fixtures that return data appropriate to the search query.
