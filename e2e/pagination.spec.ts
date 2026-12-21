@@ -70,3 +70,66 @@ test('pagination previous working', async ({ page }) => {
   await expect(page).toHaveURL(/\/page\/2\?search=/);
   await expect(pagination).toContainText('Page 2 /');
 });
+
+test('reload stayed in page 2', async ({ page }) => {
+  await page.goto('/page/2');
+
+  const pagination = page.getByRole('navigation', {
+    name: 'Character pagination',
+  });
+  await expect(pagination).toContainText('Page 2 /');
+
+  await page.reload();
+
+  await expect(page).toHaveURL(/\/page\/2(?:\?search=)?$/);
+  await expect(pagination).toContainText('Page 2 /');
+  await expect(page.getByRole('link', { name: 'View details for Character 2' })).toBeVisible();
+});
+
+test('check url path after navigating', async ({ page }) => {
+  await page.goto('/page/1');
+
+  const pagination = page.getByRole('navigation', {
+    name: 'Character pagination',
+  });
+  await pagination.getByRole('button', { name: 'Next' }).click();
+  await expect(pagination).toContainText('Page 2 /');
+
+  await page.goBack();
+  await expect(page).toHaveURL(/\/page\/1(?:\?search=)?$/);
+  await expect(pagination).toContainText('Page 1 /');
+
+  await page.goForward();
+  await expect(page).toHaveURL(/\/page\/2(?:\?search=)?$/);
+  await expect(pagination).toContainText('Page 2 /');
+});
+
+test('next is disabled on the last page', async ({ page }) => {
+  await page.goto('/page/2');
+
+  const pagination = page.getByRole('navigation', {
+    name: 'Character pagination',
+  });
+
+  await expect(pagination).toContainText('Page 2 / 2');
+  await expect(pagination.getByRole('button', { name: 'Next' })).toBeDisabled();
+});
+
+test('search should be preserved when navigating pages', async ({ page }) => {
+  await page.goto('/page/1?search=Character');
+
+  const pagination = page.getByRole('navigation', {
+    name: 'Character pagination',
+  });
+  const searchBox = page.getByRole('searchbox', {
+    name: 'Search characters by name',
+  });
+
+  await expect(searchBox).toHaveValue('Character');
+  await pagination.getByRole('button', { name: 'Next' }).click();
+
+  await expect(page).toHaveURL('/page/2?search=Character');
+  await expect(searchBox).toHaveValue('Character');
+  await expect(pagination).toContainText('Page 2 / 2');
+  await expect(page.getByRole('link', { name: 'View details for Character 2' })).toBeVisible();
+});

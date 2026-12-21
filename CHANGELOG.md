@@ -174,12 +174,44 @@
 - **Options considered:** search updates URL/input/results; new search resets pagination; query survives reload; clearing search restores the unfiltered list. Criteria: URL synchronization, Feature 3 page-reset behavior, and distinct user-visible coverage. Reading: `docs/TASK.md` → Features 3, 5, and 9; `docs/README.md` → Playwright.
 - **Decision & justification:** cover URL/input/results and reload persistence, using `page.route` fixtures — «рекомендация playwright».
 - **Concepts explained:** search submission navigates to page 1 with the query in the URL; `page.route` can provide deterministic responses.
-- **TODO:** the current search scenario passes in the full E2E run; reload persistence and page-reset cases remain to be implemented.
+- **TODO:** button-search, Enter, reload-persistence, and page-reset scenarios pass in the latest full E2E run; clearing search, whitespace normalization, and no-results cases remain unselected.
 
 ## 2026-12-21 — Search page-reset coverage
 
-- **Did:** assigned the page-reset-on-search behavior to `search.spec.ts`; no test code changed.
+- **Did:** assigned the page-reset-on-search behavior to `search.spec.ts`; student added the scenario.
 - **Options considered:** cover it in the search spec, cover it later in pagination, or defer. Criteria: alignment with the user action and avoiding duplicate assertions. Reading: `docs/TASK.md` → Features 3 and 5.
 - **Decision & justification:** include the page-reset behavior in `search.spec.ts` — «пусть будет тест».
 - **Concepts explained:** submitting a new search navigates to page 1 while updating the query parameter.
-- **TODO:** implement the page-reset case with route fixtures that return data appropriate to the search query.
+- **TODO:** page-reset scenario passes; no additional work selected.
+
+## 2026-12-21 — Empty search URL representation
+
+- **Did:** reviewed why the URL includes `?search=` when no search query is entered; no code changed.
+- **Options considered:** always serialize an empty `search` parameter, or omit it when empty. Criteria: URL clarity, consistent state representation, and browser history behavior. Reading: `docs/router.md` → URL values / `useSearchParams`.
+- **Decision & justification:** Deferred by student — «пусть осанется если это не противоречит тз»; revisit if URL consistency or test assertions require a canonical form.
+- **Concepts explained:** the current route validation treats an absent `search` parameter as an empty string; the task requires the page in the URL but does not prescribe whether an empty search parameter must be present.
+- **TODO:** no change until the decision is revisited.
+
+## 2026-12-21 — Resume pagination E2E coverage
+
+- **Did:** selected the remaining pagination cases to add after the earlier pause; no test code changed.
+- **Options considered:** add reload, browser history, last-page boundary, and search-preservation checks, or keep only the current Next/Previous checks. Criteria: distinct URL/UI behaviors and requirement coverage. Reading: `docs/TASK.md` → Features 3 and 9.
+- **Decision & justification:** add all four remaining cases — «максимальное покрытие тестами».
+- **Concepts explained:** search preservation requires the fixture to account for the API's `name` query parameter, not only the app URL's `search` parameter.
+- **TODO:** all four cases pass in the full E2E run. The pagination fixture still does not filter results by the API `name` query, so search-preservation coverage currently verifies URL and visible state, not server-side filtering.
+
+## 2026-12-21 — Expand detail E2E coverage
+
+- **Did:** selected more detail-view scenarios; no test code changed.
+- **Options considered:** close and return to the original page/search URL; direct detail URL after reload; loading indicator during a delayed response; error state after a failed request. Criteria: Feature 4 coverage, URL behavior, distinct outcomes, and fixture complexity. Reading: `docs/TASK.md` → Features 4 and 9; `docs/README.md` → Playwright.
+- **Decision & justification:** add close/return, deep-link reload, and delayed-loading scenarios — «максимальное покрытие тестами».
+- **Concepts explained:** a delayed intercepted response can make the loading state observable; close-state coverage needs a fixture with non-default page/search state to verify preservation.
+- **TODO:** close/return, deep-link reload, and delayed-loading scenarios pass in the full E2E run; error-state coverage remains unselected.
+
+## 2026-12-21 — Expand search E2E coverage
+
+- **Did:** selected and added reload-persistence, page-reset, and Enter scenarios.
+- **Options considered:** reload persistence, page reset from page 2, Enter submission, clearing search, whitespace normalization, and no-results response. Criteria: Feature 3/5 behavior and distinct coverage.
+- **Decision & justification:** add reload persistence, page reset, and Enter submission — «максимальное покрытие тестами».
+- **Concepts explained:** Enter submits the search form; reload should reconstruct the field and results from the URL query.
+- **TODO:** all four search scenarios pass in the latest full E2E run; clearing, whitespace normalization, and no-results cases remain unselected.
