@@ -12,21 +12,73 @@
  * Integrity is checked by scripts/verify-harness.mjs (pre-commit, pre-push, CI).
  * ===================== /AI-COACH-RULES =====================
  */
-import { StrictMode } from "react";
-import { createRoot } from "react-dom/client";
-import { App } from "./App.tsx";
-import { Provider } from "react-redux";
-import { store } from "./store/index.ts";
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { App } from './App.tsx';
+import { Provider } from 'react-redux';
+import { store } from './store/index.ts';
 
-const rootElement = document.querySelector("#root");
+const rootElement = document.querySelector('#root');
 if (!rootElement) {
-  throw new Error("Root element #root was not found in index.html");
+  throw new Error('Root element #root was not found in index.html');
+}
+
+import {
+  createRouter,
+  createRootRoute,
+  createRoute,
+  RouterProvider,
+  Outlet,
+  Link,
+} from '@tanstack/react-router';
+
+import { TanStackRouterDevtools } from '@tanstack/router-devtools';
+import { Cart } from './Cart.tsx';
+
+// Создаём корневой роут
+const rootRoute = createRootRoute({
+  component: () => (
+    <>
+      <nav>
+        <Link to="/">Home</Link>
+        <Link to="/cart">Cart</Link>
+      </nav>
+      <Outlet />
+      <TanStackRouterDevtools />
+    </>
+  ),
+});
+
+// Создаём дочерние роуты
+const indexRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/',
+  component: App,
+});
+
+const cartRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/cart',
+  component: Cart,
+});
+
+// Собираем дерево роутов
+const routeTree = rootRoute.addChildren([indexRoute, cartRoute]);
+
+// Создаём экземпляр роутера
+const router = createRouter({ routeTree });
+
+// Регистрируем типы (чтобы роутер работал с TS без костылей)
+declare module '@tanstack/react-router' {
+  interface Register {
+    router: typeof router;
+  }
 }
 
 createRoot(rootElement).render(
   <StrictMode>
     <Provider store={store}>
-      <App />
+      <RouterProvider router={router} />
     </Provider>
   </StrictMode>,
 );

@@ -13,7 +13,7 @@ export interface Product {
   rating: Rating;
 }
 
-export type RequestStatus = "idle" | "loading" | "succeeded" | "failed";
+export type RequestStatus = 'idle' | 'loading' | 'succeeded' | 'failed';
 
 export interface ProductsState {
   items: Product[];

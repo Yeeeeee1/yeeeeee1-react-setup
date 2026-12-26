@@ -1,14 +1,11 @@
-import type { Product } from "../models/product";
+import type { Product } from '../models/product';
 
-const BASE_URL = "https://fakestoreapi.com";
+const BASE_URL = 'https://fakestoreapi.com';
 
-export async function request(
-  path: string,
-  options: RequestInit,
-): Promise<Product[] | null> {
+export async function request(path: string, options: RequestInit): Promise<Product[] | null> {
   const response = await fetch(`${BASE_URL}${path}`, {
     ...options,
-    headers: { "Content-Type": "application/json", ...options.headers },
+    headers: { 'Content-Type': 'application/json', ...options.headers },
   });
 
   if (!response.ok) {
