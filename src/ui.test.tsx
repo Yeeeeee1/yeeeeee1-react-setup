@@ -26,6 +26,11 @@ const product = {
   rating: { rate: 5, count: 1 },
 };
 
+function Probe() {
+  useTheme();
+  return null;
+}
+
 function renderWithStore(ui: ReactNode) {
   const store = configureStore({ reducer: { cart, products } });
   render(<Provider store={store}>{ui}</Provider>);
@@ -79,10 +84,6 @@ describe("Theme", () => {
 
   it("throws outside ThemeProvider", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
-    function Probe() {
-      useTheme();
-      return null;
-    }
     expect(() => render(<Probe />)).toThrow("inside ThemeProvider");
     vi.restoreAllMocks();
   });
