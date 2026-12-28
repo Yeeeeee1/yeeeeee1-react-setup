@@ -1,3 +1,5 @@
+import { ProductList } from './ProductList';
+
 /**
  * Placeholder starting point.
  *
@@ -15,6 +17,7 @@ export function App() {
         assistant as a coach (see <code>AGENTS.md</code>). Log every decision in{' '}
         <code>CHANGELOG.md</code>.
       </p>
+      <ProductList />
     </main>
   );
 }
