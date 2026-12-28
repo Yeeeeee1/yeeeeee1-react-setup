@@ -34,6 +34,10 @@ import {
 
 import { TanStackRouterDevtools } from '@tanstack/router-devtools';
 import { Cart } from './Cart.tsx';
+import { ThemeProvider } from './theme/ThemeContext.tsx';
+import { ThemeToggle } from './theme/ThemeToggle.tsx';
+import { CartSummary } from './CartSummary.tsx';
+import './styles.css';
 
 // Создаём корневой роут
 const rootRoute = createRootRoute({
@@ -42,8 +46,10 @@ const rootRoute = createRootRoute({
       <nav>
         <Link to="/">Home</Link>
         <Link to="/cart">Cart</Link>
+        <ThemeToggle />
       </nav>
       <Outlet />
+      <CartSummary />
       <TanStackRouterDevtools />
     </>
   ),
@@ -77,8 +83,10 @@ declare module '@tanstack/react-router' {
 
 createRoot(rootElement).render(
   <StrictMode>
-    <Provider store={store}>
-      <RouterProvider router={router} />
-    </Provider>
+    <ThemeProvider>
+      <Provider store={store}>
+        <RouterProvider router={router} />
+      </Provider>
+    </ThemeProvider>
   </StrictMode>,
 );

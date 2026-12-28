@@ -31,3 +31,19 @@
 - **Decision & justification:** TanStack Router — проще в использовании чем react router.
 - **Concepts explained:** A dedicated `/cart` route lets the cart remain accessible across navigation while the store keeps the cart data.
 - **TODO:** Implement a Redux cart slice, localStorage persistence, `/cart` route, navigation, and quantities/totals.
+
+## 2026-12-28 — Theme via Context
+
+- **Did:** Added a Theme Context provider, theme toggle, and global light/dark styles.
+- **Options considered:** A single Theme Context with `theme` and `toggleTheme` vs. split contexts. Reading: `docs/context-api.md`.
+- **Decision & justification:** One Theme Context — одного context хватит для нашего приложения.
+- **Concepts explained:** Theme is a cross-cutting UI concern and is suitable for Context, while frequently changing cart state stays in Redux. Context has no selective subscription, so cart data should not move into Context.
+- **TODO:** Add theme context unit coverage and E2E theme-toggle coverage in the later testing steps.
+
+## 2026-12-28 — Cart summary
+
+- **Did:** No feature implementation changed yet.
+- **Options considered:** A sticky flyout with count and total vs. a count-and-total summary inside the persistent navigation. Reading: `docs/TASK.md` Feature 4.
+- **Decision & justification:** Sticky flyout — по тз надо sticky/flyout.
+- **Concepts explained:** The summary stays mounted in the root layout, derives count and total from Redux, and remains visible across route navigation.
+- **TODO:** Implement the sticky summary component and navigation link.

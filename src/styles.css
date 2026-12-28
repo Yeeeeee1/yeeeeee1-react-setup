@@ -1,0 +1,68 @@
+:root {
+  font-family: Arial, sans-serif;
+  color: #1a1a1a;
+  background: #ffffff;
+}
+
+:root[data-theme='dark'] {
+  color: #f4f4f4;
+  background: #1a1a1a;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: inherit;
+  color: inherit;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border-bottom: 1px solid currentColor;
+}
+
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+li {
+  padding: 16px 0;
+}
+
+.cart-summary {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 16px;
+  min-width: 220px;
+  padding: 16px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  background: inherit;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 20%);
+}
+
+.cart-summary a {
+  grid-column: 1 / -1;
+  color: inherit;
+  text-align: center;
+}
