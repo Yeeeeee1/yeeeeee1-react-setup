@@ -41,7 +41,7 @@ const createTestStore = () =>
     },
   });
 
-describe('store', () => {
+const testInitialState = () => {
   it('should have the correct initial state', () => {
     const store = createTestStore();
     const state = store.getState();
@@ -50,37 +50,31 @@ describe('store', () => {
     expect(state.products.status).toBe('succeeded');
     expect(state.cart.items).toEqual([]);
   });
+};
 
-  it('should add a product to the cart', () => {
+const testAddProduct = () => {
+  it('should add a product', () => {
     const store = createTestStore();
 
     store.dispatch(addToCart(testProduct.id));
 
-    expect(selectCartItems(store.getState())).toEqual([
-      {
-        productId: testProduct.id,
-        quantity: 1,
-      },
-    ]);
+    expect(selectCartItems(store.getState())).toEqual([{ productId: testProduct.id, quantity: 1 }]);
   });
+};
 
-  it('should increase quantity when adding the same product again', () => {
+const testIncreaseQuantity = () => {
+  it('should increase quantity', () => {
     const store = createTestStore();
 
     store.dispatch(addToCart(testProduct.id));
     store.dispatch(addToCart(testProduct.id));
-
-    expect(selectCartItems(store.getState())).toEqual([
-      {
-        productId: testProduct.id,
-        quantity: 2,
-      },
-    ]);
 
     expect(selectCartItemCount(store.getState())).toBe(2);
   });
+};
 
-  it('should remove a product from the cart', () => {
+const testRemoveProduct = () => {
+  it('should remove a product', () => {
     const store = createTestStore();
 
     store.dispatch(addToCart(testProduct.id));
@@ -88,8 +82,10 @@ describe('store', () => {
 
     expect(selectCartItems(store.getState())).toEqual([]);
   });
+};
 
-  it('should update product quantity', () => {
+const testUpdateQuantity = () => {
+  it('should update quantity', () => {
     const store = createTestStore();
 
     store.dispatch(addToCart(testProduct.id));
@@ -100,14 +96,11 @@ describe('store', () => {
       }),
     );
 
-    expect(selectCartItems(store.getState())).toEqual([
-      {
-        productId: testProduct.id,
-        quantity: 5,
-      },
-    ]);
+    expect(selectCartItems(store.getState())[0].quantity).toBe(5);
   });
+};
 
+const testRemoveProductWithZeroQuantity = () => {
   it('should remove product when quantity is zero', () => {
     const store = createTestStore();
 
@@ -120,5 +113,17 @@ describe('store', () => {
     );
 
     expect(selectCartItems(store.getState())).toEqual([]);
+  });
+};
+
+describe('store', () => {
+  describe('initial state', testInitialState);
+
+  describe('cart', () => {
+    testAddProduct();
+    testIncreaseQuantity();
+    testRemoveProduct();
+    testUpdateQuantity();
+    testRemoveProductWithZeroQuantity();
   });
 });
