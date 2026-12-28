@@ -72,7 +72,7 @@ const cartRoute = createRoute({
 const routeTree = rootRoute.addChildren([indexRoute, cartRoute]);
 
 // Создаём экземпляр роутера
-const router = createRouter({ routeTree, basepath: import.meta.env.BASE_URL, });
+const router = createRouter({ routeTree, basepath: import.meta.env.BASE_URL });
 
 // Регистрируем типы (чтобы роутер работал с TS без костылей)
 declare module '@tanstack/react-router' {
