@@ -11,7 +11,9 @@ const product = {
 };
 
 test.beforeEach(async ({ page }) => {
-  await page.route('https://fakestoreapi.com/products', (route) => route.fulfill({ json: [product] }));
+  await page.route('https://fakestoreapi.com/products', (route) =>
+    route.fulfill({ json: [product] }),
+  );
   await page.goto('/');
   await page.getByRole('button', { name: 'Add' }).click();
   await page.getByRole('link', { name: 'Cart', exact: true }).click();
